@@ -3,14 +3,17 @@
   "theme": "catppuccin-macchiato",
   "defaultProvider": "pi-claude-cli",
   "defaultModel": "claude-opus-5-5",
+  "defaultTools": [
+    "+codemode"
+  ],
   "packages": [
     "git:github.com/dmmulroy/pi-web-tools",
     "npm:@plannotator/pi-extension",
     "npm:pi-cursor-sdk",
     "git:github.com/dmmulroy/pi-claude-cli"
   ],
-  "lastChangelogVersion": "1.6.1",
+  "lastChangelogVersion": "1.7.0",
   "extensionChangelogVersions": {
-    "{\"source\":\"npm:pi-cursor-sdk\",\"scope\":\"user\"}": "0.5.47"
+    "{\"source\":\"npm:pi-cursor-sdk\",\"scope\":\"user\"}": "0.5.48"
   }
 }
