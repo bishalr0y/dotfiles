@@ -3,13 +3,12 @@ export PATH=/usr/local/bin:$PATH
 export PATH="$HOME/.local/bin:$PATH"
 [[ -f "${XDG_CONFIG_HOME:-$HOME/.config}/zsh/conf.d/vite-plus.zsh" ]] && \
   source "${XDG_CONFIG_HOME:-$HOME/.config}/zsh/conf.d/vite-plus.zsh"
-export PATH="/Users/bishal/.cargo/bin:$PATH"
+export GOPATH=$HOME/go
+export BUN_INSTALL="$HOME/.bun"
 export PATH="$BUN_INSTALL/bin:$PATH"
 export PATH=$PATH:/usr/local/go/bin:$GOPATH/bin
 
-export GOPATH=$HOME/go
 export EDITOR=nvim
-export BUN_INSTALL="$HOME/.bun"
 
 # fzf: search box on top, results below
 export FZF_DEFAULT_OPTS='--layout=reverse'
