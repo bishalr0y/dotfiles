@@ -3,11 +3,6 @@
 .DS_Store
 .envrc
 
-# opencode
-home/.config/opencode/node_modules/
-home/.config/opencode/amp_stuff/
-.opencode/plans/
-
 # Plugin managers
 */**/node_modules
 .config/raycast/*

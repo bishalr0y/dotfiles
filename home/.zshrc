@@ -20,7 +20,6 @@ alias vi="nvim"
 alias l="ls -la"
 alias c="clear"
 alias lg="lazygit"
-alias oc="opencode --auto"
 alias wr="wrangler"
 
 # dotfiles management

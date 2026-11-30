@@ -68,8 +68,6 @@ brew "zoxide"
 brew "zsh-autosuggestions"
 # Fish shell like syntax highlighting for zsh
 brew "zsh-syntax-highlighting"
-# OpenCode V2 - the AI coding agent for the terminal
-brew "anomalyco/tap/opencode-v2", trusted: true
 # Terminal process manager
 brew "bishalr0y/bishalr0y/pman", trusted: true
 # Terminal-based AI coding assistant
