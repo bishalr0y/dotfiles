@@ -19,12 +19,21 @@ Skills are vendored verbatim. Do not hand-edit them; update from upstream instea
 | `grilling` | `skills/productivity/grilling` |
 | `handoff` | `skills/productivity/handoff` |
 
-## Not from mattpocock/skills
+## Vendored from humanlayer/skills
+
+Tracked in `home/.agents/.skill-lock.json` (commit
+`4d69d20f6e9b57b4fcf0d501ccfb1be961f0f329`, synced 2026-12-01). Not covered by
+the mattpocock drift check below.
+
+| Local skill | Upstream path |
+| --- | --- |
+| `show-me` | `plugins/show-me/skills/show-me` |
+
+## Not from upstream skill repos
 
 | Local skill | Source |
 | --- | --- |
-| `bro` | Authored locally (see `Restore bro skill for plain-language restatements.`) |
-| `show-me` | Unverified. `pr/CREDITS.md` (now removed) credited Humanlayer's `show-me`; confirm provenance before updating |
+| `bro` | Copied from [dmmulroy/.dotfiles](https://github.com/dmmulroy/.dotfiles/tree/main/home/.agents/skills/bro) (byte-identical as of 2026-12-01); no upstream skill repo, so update by hand |
 | `plannotator`, `plannotator-annotate`, `plannotator-inbox`, `plannotator-last`, `plannotator-review` | Installed by Plannotator itself, not vendored here |
 
 Record a source for these before updating them.
@@ -59,6 +68,17 @@ for name in sorted(os.listdir(".")):
 ```
 
 ## Updating a skill
+
+`dot update` refreshes every skill listed in `home/.agents/.skill-lock.json`
+(`vpx skills update -g`, run against a scratch `$HOME`) and copies the changes
+into `home/.agents/skills`. Review and commit the diff. The lock file records the
+current upstream commit per skill; the pin above is the last manual sync.
+
+To track a new skill: `vpx skills add <owner/repo> -g --skill <name>` writes
+its entry to the lock file. Skills not in the lock file (`bro`,
+`plannotator*`) are never touched by `dot update`.
+
+Manual update:
 
 1. Pick the new upstream commit and record it here.
 2. Copy the whole skill directory from that commit, preserving structure.
