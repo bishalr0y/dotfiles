@@ -4,16 +4,17 @@ tap "bishalr0y/bishalr0y", trusted: true
 tap "caarlos0/tap", trusted: true
 tap "charmbracelet/tap", trusted: true
 tap "crmne/tap", trusted: { casks: ["spotifast"] }
+tap "deepanshumishraa/tap", trusted: true
 tap "derailed/k9s", trusted: true
 tap "jesseduffield/lazygit", trusted: true
 # Bourne-Again SHell, a UNIX command interpreter
 brew "bash"
 # Arbitrary precision numeric processing language
 brew "bc"
-# CLI tool for Cloudflare Workers
-brew "cloudflare-wrangler"
 # GNU File, Shell, and Text utilities
 brew "coreutils"
+# Read PDFs, markdown files and web articles in the terminal, and review diffs
+brew "deepanshumishraa/tap/leaf", trusted: true
 # Load/unload environment variables based on $PWD
 brew "direnv"
 # Simple, fast and user-friendly alternative to find
@@ -42,6 +43,8 @@ brew "jq"
 brew "just"
 # Simple terminal UI for git commands
 brew "lazygit"
+# Postgres C API library
+brew "libpq", link: true
 # Deep clean and optimize your Mac
 brew "mole"
 # Ambitious Vim-fork focused on extensibility and agility
@@ -50,6 +53,8 @@ brew "neovim"
 brew "ossp-uuid"
 # Protocol buffers (Google's data interchange format)
 brew "protobuf"
+# Rsync for cloud storage
+brew "rclone"
 # Search tool like grep and The Silver Searcher
 brew "ripgrep"
 # Generate type safe Go from SQL
@@ -62,6 +67,8 @@ brew "stow"
 brew "terminal-notifier"
 # Display directories as trees (with optional color/HTML output)
 brew "tree"
+# CLI tool for Cloudflare Workers
+brew "wrangler"
 # Shell extension to navigate your filesystem faster
 brew "zoxide"
 # Fish-like fast/unobtrusive autosuggestions for zsh
