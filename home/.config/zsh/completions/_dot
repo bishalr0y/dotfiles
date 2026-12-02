@@ -12,8 +12,6 @@ _dot() {
     'stow:link home/ into ~'
     'rex:local Rex config'
     'package:Brewfile management'
-    'check-packages:missing Brewfile installs'
-    'retry-failed:retry or brew bundle install'
     'gen-ssh-key:create SSH key'
     'doctor:health check'
     'link:install dot on PATH'
@@ -89,11 +87,10 @@ _dot_brew_packages() {
 _dot_package() {
   local -a subcmds
   subcmds=(
-    'list:list Brewfile entries'
-    'add:add package to Brewfile'
-    'remove:remove from Brewfile'
-    'update:brew upgrade'
-    'sync:record installed packages in Brewfile'
+    'status:show what does not match the Brewfile'
+    'sync:install missing, offer to record extras'
+    'add:install and add to Brewfile'
+    'remove:uninstall and drop from Brewfile'
     'help:package help'
   )
 
@@ -103,11 +100,6 @@ _dot_package() {
   fi
 
   case $words[2] in
-    list)
-      if (( CURRENT == 3 )); then
-        _values 'filter' all brew cask go cargo npm
-      fi
-      ;;
     add)
       _arguments '--no-install[only edit Brewfile]'
       if (( CURRENT == 3 )); then
@@ -124,16 +116,8 @@ _dot_package() {
         _arguments '--no-uninstall[only edit Brewfile]'
       fi
       ;;
-    update)
-      if (( CURRENT == 3 )); then
-        _dot_brewfile_packages
-      fi
-      ;;
     sync)
-      _arguments \
-        '(-y)--yes[write Brewfile]' \
-        '--brew[top-level formulae]' \
-        '--all[casks and formulae]'
+      _arguments '(-y --yes)'{-y,--yes}'[add extras without asking]'
       ;;
   esac
 }

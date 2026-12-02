@@ -27,11 +27,9 @@ Run `dot help` or `dot package help` in the repo for the full CLI reference.
 | `dot init --skip-ssh` / `--skip-font` / `--headless` | Skip SSH, fonts, or both (headless) |
 | `dot update` | `git pull`, Homebrew upgrade, Brewfile gap-fill, cleanup, stow, Vite+ Node, Rex, pi; **warns** if brew/cask is installed but not in Brewfile |
 | `dot stow` / `check` / `--adopt` | Stow `home/` → `~` |
-| `dot check-packages` | Which Brewfile brew/cask entries are not installed on this machine |
-| `dot retry-failed` | Retry `packages/failed_packages_*.txt`, or run `brew bundle install` if no failure list |
 | `dot gen-ssh-key [email]` | Create `~/.ssh/id_ed25519` |
 | `dot rex apply` / `reload` | Local Rex UI or Lua only (see below) |
-| `dot package …` | Brewfile: `list`, `add`, `remove`, `update`, **`sync`** — see below |
+| `dot package …` | Keep this Mac and the Brewfile matching — see below |
 | `dot doctor` | Tools, bundle, Rex drift, symlinks |
 | `dot link` / `unlink` | Symlink to `/usr/local/bin` or `~/.local/bin` |
 | `dot completions` | Zsh tab completion (`home/.config/zsh/completions/_dot` via stow) |
@@ -42,39 +40,22 @@ After `dot stow`, `~/.config/zsh/completions/_dot` provides tab completion for `
 
 ### Homebrew & Brewfile
 
-`Brewfile` in the repo is the **source of truth**. `dot update` moves the machine toward it (install/upgrade/cleanup). It does **not** auto-run `brew bundle dump`; you record new installs deliberately.
-
-| Direction | Command |
-|-----------|---------|
-| Routine | `dot update` |
-| Brewfile → machine (missing) | `dot check-packages` → `dot retry-failed` |
-| Machine → Brewfile (ad-hoc `brew install`) | `dot package sync` (preview) → `dot package sync --yes` |
-| One package | `dot package add <name> [brew\|cask]` · `dot package remove <name>` |
-
-**`dot package sync`** (default: casks only):
+`Brewfile` in the repo lists what this Mac should have. `dot update` installs anything it adds; nothing writes to it unless you ask.
 
 ```bash
-dot package sync              # preview extra casks
-dot package sync --yes        # append to Brewfile
-dot package sync --brew       # preview formulae (brew leaves -r)
-dot package sync --brew --yes
-dot package sync --all        # casks + formulae
-dot package sync --all --yes
+dot package                   # show what doesn't match
+dot package sync              # install what's missing, then offer to add extras to the Brewfile
+dot package add <name>        # install one and add it (brew or cask, detected)
+dot package remove <name>     # uninstall one and drop it
 ```
 
-Typical loop after installing an app with Homebrew:
-
-```text
-dot update                    # may warn: installed but not in Brewfile
-dot package sync              # review list
-dot package sync --yes        # commit Brewfile when happy
-```
+After a plain `brew install`, `dot update` warns that the package is not in the Brewfile; run `dot package sync` and answer `y` to record it. `--yes` skips the question.
 
 ### Daily workflow
 
 ```text
 Routine:     dot update
-Brew drift:  dot package sync && dot package sync --yes  (after update warns)
+Brew drift:  dot package sync   (after update warns)
 Rex UI/font: dot stow && dot rex apply   → Cmd+Q Rex
 Rex Lua:     dot rex reload
 ```

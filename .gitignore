@@ -13,7 +13,6 @@ home/.config/raycast/
 # Misc
 backups/
 tmp/
-packages/failed_packages_*.txt
 configstore/
 
 # Python

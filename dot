@@ -3,7 +3,7 @@
 set -euo pipefail
 
 readonly SCRIPT_NAME="dot"
-readonly VERSION="1.1.4"
+readonly VERSION="1.2.0"
 
 __dot_repo_dir() {
   local source="${BASH_SOURCE[0]}"
@@ -20,7 +20,6 @@ DOTFILES_DIR="$(__dot_repo_dir)"
 readonly DOTFILES_DIR
 readonly HOME_DIR="${DOTFILES_DIR}/home"
 readonly BREWFILE="${DOTFILES_DIR}/Brewfile"
-readonly PACKAGES_DIR="${DOTFILES_DIR}/packages"
 readonly GITHUB_SSH_KEY="${HOME}/.ssh/id_ed25519"
 readonly BUN_INSTALL_DIR="${BUN_INSTALL:-${HOME}/.bun}"
 
@@ -147,39 +146,125 @@ __brewfile_package_type() {
   fi
 }
 
+# Insert an entry in sorted position. Description comments stay attached to
+# the entry below them, and the new entry gets its own when one is given.
 __brewfile_insert_line() {
-  local entry_type="$1" package_line="$2"
+  local entry_type="$1" package_line="$2" description="${3:-}"
   local new_name="${package_line#*\"}"
   new_name="${new_name%%\"*}"
-  local temp inserted=false line parsed existing_type existing_name
+  local temp inserted=false line parsed existing_type existing_name before
+  local pending=()
   temp="$(mktemp)"
+  __emit_new() {
+    [[ -n "$description" ]] && printf '# %s\n' "$description" >>"$temp"
+    printf '%s\n' "$package_line" >>"$temp"
+    inserted=true
+  }
+  __flush_pending() {
+    ((${#pending[@]} > 0)) && printf '%s\n' "${pending[@]}" >>"$temp"
+    pending=()
+  }
   while IFS= read -r line || [[ -n "$line" ]]; do
+    if [[ "$line" =~ ^[[:space:]]*# ]]; then
+      pending+=("$line")
+      continue
+    fi
     if [[ "$inserted" == false ]]; then
       parsed="$(__parse_brewfile_entry "$line" 2>/dev/null)" || parsed=""
       if [[ -n "$parsed" ]]; then
         IFS=$'\t' read -r existing_type existing_name <<<"$parsed"
+        before=false
         if [[ "$entry_type" == brew && "$existing_type" != brew ]]; then
-          printf '%s\n' "$package_line" >>"$temp"
-          inserted=true
-        elif [[ "$entry_type" == cask && "$existing_type" == go ]]; then
-          printf '%s\n' "$package_line" >>"$temp"
-          inserted=true
+          before=true
+        elif [[ "$entry_type" == cask && "$existing_type" != brew && "$existing_type" != cask ]]; then
+          before=true
         elif [[ "$entry_type" == "$existing_type" && "$new_name" < "$existing_name" ]]; then
-          printf '%s\n' "$package_line" >>"$temp"
+          before=true
+        fi
+        [[ "$before" == true ]] && __emit_new
+      fi
+    fi
+    __flush_pending
+    printf '%s\n' "$line" >>"$temp"
+  done <"$BREWFILE"
+  [[ "$inserted" == false ]] && __emit_new
+  __flush_pending
+  mv "$temp" "$BREWFILE"
+  unset -f __emit_new __flush_pending
+}
+
+# Add `tap "owner/repo"` for a tap-qualified name (owner/repo/name) if missing.
+__brewfile_ensure_tap() {
+  local full_name="$1"
+  [[ "$full_name" == */*/* ]] || return 0
+  local tap="${full_name%/*}" tap_lc line existing temp inserted=false
+  tap_lc="$(tr '[:upper:]' '[:lower:]' <<<"$tap")"
+  while IFS= read -r line; do
+    if [[ "$line" =~ ^[[:space:]]*tap[[:space:]]+\"([^\"]+)\" ]]; then
+      existing="$(tr '[:upper:]' '[:lower:]' <<<"${BASH_REMATCH[1]}")"
+      [[ "$existing" == "$tap_lc" ]] && return 0
+    fi
+  done <"$BREWFILE"
+  local tap_line="tap \"${tap_lc}\", trusted: true"
+  temp="$(mktemp)"
+  while IFS= read -r line || [[ -n "$line" ]]; do
+    if [[ "$inserted" == false ]]; then
+      if [[ "$line" =~ ^[[:space:]]*tap[[:space:]]+\"([^\"]+)\" ]]; then
+        existing="$(tr '[:upper:]' '[:lower:]' <<<"${BASH_REMATCH[1]}")"
+        if [[ "$tap_lc" < "$existing" ]]; then
+          printf '%s\n' "$tap_line" >>"$temp"
           inserted=true
         fi
-      elif [[ "$entry_type" == brew && "$line" =~ ^[[:space:]]*cask[[:space:]] ]]; then
-        printf '%s\n' "$package_line" >>"$temp"
-        inserted=true
-      elif [[ "$entry_type" == cask && "$line" =~ ^[[:space:]]*go[[:space:]] ]]; then
-        printf '%s\n' "$package_line" >>"$temp"
+      else
+        printf '%s\n' "$tap_line" >>"$temp"
         inserted=true
       fi
     fi
     printf '%s\n' "$line" >>"$temp"
   done <"$BREWFILE"
-  [[ "$inserted" == false ]] && printf '%s\n' "$package_line" >>"$temp"
+  [[ "$inserted" == false ]] && printf '%s\n' "$tap_line" >>"$temp"
   mv "$temp" "$BREWFILE"
+  __print_success "Added ${tap_line} to Brewfile"
+}
+
+__brewfile_has_entry() {
+  local want_type="$1" want_name="$2" line parsed ptype pname
+  while IFS= read -r line; do
+    parsed="$(__parse_brewfile_entry "$line")" || continue
+    IFS=$'\t' read -r ptype pname <<<"$parsed"
+    [[ "$ptype" == "$want_type" && "$pname" == "$want_name" ]] && return 0
+  done <"$BREWFILE"
+  return 1
+}
+
+# `brew bundle dump` output for installed formulae and casks, cached per run.
+BREW_DUMP_CACHE=""
+__brew_dump() {
+  if [[ -z "$BREW_DUMP_CACHE" ]]; then
+    BREW_DUMP_CACHE="$(cd /tmp && brew bundle dump --file=- --brews --casks 2>/dev/null)" || BREW_DUMP_CACHE=""
+  fi
+  printf '%s\n' "$BREW_DUMP_CACHE"
+}
+
+# Add one brew/cask entry exactly as `brew bundle dump` writes it (with its
+# description and options such as link: true or trusted: true). Falls back to
+# a plain line when the package isn't in the dump.
+__brewfile_add_entry() {
+  local package_type="$1" package_name="$2" package_line="" description="" prev="" line
+  while IFS= read -r line; do
+    if [[ "$line" == "${package_type} \"${package_name}\""* ]]; then
+      package_line="$line"
+      [[ "$prev" == "# "* ]] && description="${prev#\# }"
+      break
+    fi
+    prev="$line"
+  done < <(__brew_dump)
+  if [[ -z "$package_line" ]]; then
+    package_line="${package_type} \"${package_name}\""
+    [[ "$package_name" == */*/* ]] && package_line+=", trusted: true"
+  fi
+  [[ "$package_name" == */*/* ]] && __brewfile_ensure_tap "$package_name"
+  __brewfile_insert_line "$package_type" "$package_line" "$description"
 }
 
 __require_brewfile() {
@@ -223,8 +308,7 @@ cmd_package_add() {
     __print_error "Type must be brew or cask (go/npm: edit Brewfile by hand)"
     return 1
   fi
-  local package_line="${package_type} \"${package_name}\""
-  if grep -Fqx -- "$package_line" "$BREWFILE" 2>/dev/null; then
+  if __brewfile_has_entry "$package_type" "$package_name"; then
     __print_warning "Already in Brewfile: ${package_name}"
     return 0
   fi
@@ -235,7 +319,7 @@ cmd_package_add() {
       brew install --cask "$package_name" || return 1
     fi
   fi
-  __brewfile_insert_line "$package_type" "$package_line"
+  __brewfile_add_entry "$package_type" "$package_name"
   __print_success "Added ${package_type} \"${package_name}\" to Brewfile"
 }
 
@@ -283,161 +367,133 @@ cmd_package_remove() {
   __print_success "Removed ${package_name} from Brewfile"
 }
 
-cmd_package_list() {
-  local filter="${1:-all}"
-  __require_brewfile || return 1
-  case "$filter" in
-    all | brew | cask | go | cargo | npm) ;;
-    *)
-      __print_error "Filter must be all, brew, cask, go, cargo, or npm"
-      return 1
-      ;;
-  esac
-  local installed_formulas installed_casks
-  installed_formulas="$(brew list --formula 2>/dev/null || true)"
-  installed_casks="$(brew list --cask 2>/dev/null || true)"
-  local line parsed ptype pname
+# Brewfile brew/cask entries that are not installed, as "type<TAB>name" lines.
+__brewfile_missing_lines() {
+  local installed_formulas installed_casks line parsed ptype pname
+  installed_formulas="$(brew list --formula 2>/dev/null)" || return 1
+  installed_casks="$(brew list --cask 2>/dev/null)" || return 1
   while IFS= read -r line; do
     parsed="$(__parse_brewfile_entry "$line")" || continue
     IFS=$'\t' read -r ptype pname <<<"$parsed"
-    [[ "$filter" != all && "$filter" != "$ptype" ]] && continue
-    local mark=" "
-    if [[ "$ptype" == brew ]] && __brew_declared_installed "$pname" "$installed_formulas"; then
-      mark="✓"
-    elif [[ "$ptype" == cask ]] && __brew_declared_installed "$pname" "$installed_casks"; then
-      mark="✓"
-    elif [[ "$ptype" != brew && "$ptype" != cask ]]; then
-      mark="·"
+    if [[ "$ptype" == brew ]]; then
+      __brew_declared_installed "$pname" "$installed_formulas" || printf 'brew\t%s\n' "$pname"
+    elif [[ "$ptype" == cask ]]; then
+      __brew_declared_installed "$pname" "$installed_casks" || printf 'cask\t%s\n' "$pname"
     fi
-    printf '  %s %-6s %s\n' "$mark" "$ptype" "$pname"
   done <"$BREWFILE"
 }
 
-cmd_package_update() {
-  local pkg="${1:-}"
+__print_package_lines() {
+  local package_type package_name
+  while IFS=$'\t' read -r package_type package_name; do
+    [[ -z "$package_type" ]] && continue
+    printf '  %s  %s\n' "$package_type" "$package_name"
+  done <<<"$1"
+}
+
+# dot package: what differs between this Mac and the Brewfile.
+cmd_package_status() {
+  __require_no_args "package" "$@" || return 1
   __require_brewfile || return 1
-  if [[ -z "$pkg" ]]; then
-    __print_info "Upgrading all Homebrew formulae..."
-    brew upgrade
-    return $?
+  local missing extras in_sync=true
+  missing="$(__brewfile_missing_lines)" || return 1
+  extras="$(__brewfile_extras_lines)"
+  if [[ -n "$missing" ]]; then
+    in_sync=false
+    __print_warning "In Brewfile, not installed:"
+    __print_package_lines "$missing"
+  elif ! __brew_bundle check >/dev/null 2>&1; then
+    in_sync=false
+    __print_warning "Some go/cargo/npm Brewfile entries are not installed"
   fi
-  local parsed line found_type="" ptype pname
-  while IFS= read -r line; do
-    parsed="$(__parse_brewfile_entry "$line")" || continue
-    IFS=$'\t' read -r ptype pname <<<"$parsed"
-    if [[ "$pname" == "$pkg" ]]; then
-      found_type="$ptype"
-      break
-    fi
-  done <"$BREWFILE"
-  if [[ -z "$found_type" ]]; then
-    __print_warning "Not in Brewfile; trying brew upgrade"
-    brew upgrade "$pkg" 2>/dev/null || brew upgrade --cask "$pkg"
-    return $?
+  if [[ -n "$extras" ]]; then
+    in_sync=false
+    __print_warning "Installed, not in Brewfile:"
+    __print_package_lines "$extras"
   fi
-  if [[ "$found_type" == brew ]]; then
-    brew upgrade "$pkg"
-  elif [[ "$found_type" == cask ]]; then
-    brew upgrade --cask "$pkg"
+  if [[ "$in_sync" == true ]]; then
+    __print_success "This Mac matches the Brewfile"
   else
-    __print_error "dot package update only supports brew/cask entries"
-    return 1
+    __print_info "Run: ${SCRIPT_NAME} package sync"
   fi
 }
 
+# dot package sync: install what the Brewfile lists, then offer to record
+# what is installed but not listed.
 cmd_package_sync() {
-  local scope="cask" apply=false
+  local assume_yes=false
   while [[ $# -gt 0 ]]; do
     case "$1" in
-      -y | --yes) apply=true; shift ;;
-      --brew) scope="brew"; shift ;;
-      --all) scope="all"; shift ;;
-      -h | --help)
-        cat <<EOF
-${SCRIPT_NAME} package sync — add installed packages missing from Brewfile
-
-  sync                    preview casks to add (default)
-  sync --yes              write Brewfile (casks)
-  sync --brew [--yes]     top-level formulae (brew leaves -r)
-  sync --all [--yes]      casks and formulae
-EOF
-        return 0
-        ;;
+      -y | --yes) assume_yes=true; shift ;;
       *)
         __print_error "Unknown option: $1"
-        __print_info "Usage: ${SCRIPT_NAME} package sync [--yes] [--brew | --all]"
+        __print_info "Usage: ${SCRIPT_NAME} package sync [--yes]"
         return 1
         ;;
     esac
   done
   __require_brewfile || return 1
-  __print_header "Sync Brewfile from installed packages"
+  local status=0
 
-  local lines package_type package_name package_line added=0
-  lines="$(__brewfile_extras_lines "$scope")"
-  if [[ -z "$lines" ]]; then
-    __print_success "Nothing to sync (${scope})"
-    return 0
-  fi
-
-  __print_info "Packages to add:"
-  while IFS=$'\t' read -r package_type package_name; do
-    [[ -z "$package_type" ]] && continue
-    printf '  %s  %s\n' "$package_type" "$package_name"
-  done <<<"$lines"
-
-  if [[ "$apply" == false ]]; then
-    local flag=""
-    [[ "$scope" == brew ]] && flag=" --brew"
-    [[ "$scope" == all ]] && flag=" --all"
-    __print_info "Run: ${SCRIPT_NAME} package sync${flag} --yes"
-    return 0
-  fi
-
-  while IFS=$'\t' read -r package_type package_name; do
-    [[ -z "$package_type" ]] && continue
-    package_line="${package_type} \"${package_name}\""
-    if grep -Fqx -- "$package_line" "$BREWFILE" 2>/dev/null; then
-      continue
+  if ! __brew_bundle check >/dev/null 2>&1; then
+    __print_info "Installing what the Brewfile lists..."
+    if __brew_bundle install; then
+      __print_success "Brewfile installed"
+    else
+      __print_error "Some Brewfile entries failed to install; run ${SCRIPT_NAME} package sync again to retry"
+      status=1
     fi
-    __brewfile_insert_line "$package_type" "$package_line"
-    __print_success "Added ${package_type} \"${package_name}\" to Brewfile"
-    ((added++)) || true
-  done < <(printf '%s\n' "$lines" | LC_ALL=C sort -t '	' -k1,1 -k2,2)
-
-  if ((added > 0)); then
-    __print_success "Synced ${added} package(s) into Brewfile"
-  else
-    __print_success "Brewfile already up to date"
   fi
+
+  local extras package_type package_name answer added=0
+  extras="$(__brewfile_extras_lines)"
+  if [[ -z "$extras" ]]; then
+    [[ "$status" == 0 ]] && __print_success "This Mac matches the Brewfile"
+    return "$status"
+  fi
+  __print_info "Installed, not in Brewfile:"
+  __print_package_lines "$extras"
+  if [[ "$assume_yes" == false ]]; then
+    if [[ ! -t 0 ]]; then
+      __print_info "Not a terminal; run ${SCRIPT_NAME} package sync --yes to add them"
+      return "$status"
+    fi
+    read -r -p "Add them to the Brewfile? [y/N] " answer
+    if [[ ! "$answer" =~ ^[Yy] ]]; then
+      __print_info "Left the Brewfile unchanged"
+      return "$status"
+    fi
+  fi
+  while IFS=$'\t' read -r package_type package_name; do
+    [[ -z "$package_type" ]] && continue
+    __brewfile_has_entry "$package_type" "$package_name" && continue
+    __brewfile_add_entry "$package_type" "$package_name"
+    ((added++)) || true
+  done < <(printf '%s\n' "$extras" | LC_ALL=C sort -t $'\t' -k1,1 -k2,2)
+  __print_success "Added ${added} package(s) to the Brewfile"
+  return "$status"
 }
 
 cmd_package() {
-  local sub="${1:-list}"
+  local sub="${1:-status}"
   shift || true
   case "$sub" in
+    status) cmd_package_status "$@" ;;
+    sync) cmd_package_sync "$@" ;;
     add) cmd_package_add "$@" ;;
     remove) cmd_package_remove "$@" ;;
-    list) cmd_package_list "$@" ;;
-    update) cmd_package_update "$@" ;;
-    sync) cmd_package_sync "$@" ;;
+    list | update)
+      __print_error "'${SCRIPT_NAME} package ${sub}' was removed; use '${SCRIPT_NAME} package' or '${SCRIPT_NAME} update'"
+      return 1
+      ;;
     -h | --help | help)
       cat <<EOF
-${SCRIPT_NAME} package — edit ${BREWFILE}
+${SCRIPT_NAME} package — keep this Mac and ${BREWFILE} matching
 
-Brewfile is the source of truth. ${SCRIPT_NAME} update installs from it; sync
-records packages you installed with brew but never added.
-
-  list [all|brew|cask|go|cargo|npm]   Brewfile entries (✓ = installed)
-  add <name> [brew|cask] [--no-install]
-  remove <name> [--no-uninstall]
-  update [name]                       brew upgrade (one pkg or all)
-  sync [--yes] [--brew | --all]       machine → Brewfile (preview by default)
-
-  sync                preview extra casks
-  sync --yes          append missing casks to Brewfile
-  sync --brew [--yes] top-level formulae (brew leaves -r)
-  sync --all [--yes]  casks and formulae
+  ${SCRIPT_NAME} package                          show what doesn't match
+  ${SCRIPT_NAME} package sync [--yes]             install what's missing, offer to record extras
+  ${SCRIPT_NAME} package add <name> [brew|cask]   install one and add it    (--no-install: only edit)
+  ${SCRIPT_NAME} package remove <name>            uninstall one and drop it (--no-uninstall: only edit)
 EOF
       ;;
     *)
@@ -513,6 +569,15 @@ __stow_dotfiles() {
     fi
     return 1
   fi
+}
+
+# brew bundle with Homebrew's bin first on PATH. Brewfile npm entries install
+# into Homebrew's Node; without this, `check` asks another npm on PATH (e.g.
+# Vite+) and reports them missing forever.
+__brew_bundle() {
+  local prefix
+  prefix="$(brew --prefix)"
+  PATH="${prefix}/bin:${PATH}" brew bundle "$@" --file="$BREWFILE"
 }
 
 __brew_ensure_path() {
@@ -759,59 +824,51 @@ __brew_installed_declared() {
   return 1
 }
 
-__save_failed_packages() {
-  (($# == 0)) && return 0
-  mkdir -p "$PACKAGES_DIR"
-  local failed_file="${PACKAGES_DIR}/failed_packages_$(date +%Y%m%d_%H%M%S)_$$.txt"
-  printf '%s\n' "$@" | sort -u >"$failed_file"
-  __print_info "Failed packages saved to: ${failed_file}"
-}
-
-__brew_install_one() {
-  local package_type="$1" package_name="$2"
-  case "$package_type" in
-    brew) brew install "$package_name" ;;
-    cask) brew install --cask "$package_name" ;;
-    *)
-      __print_error "Unsupported package type: ${package_type}"
-      return 1
-      ;;
-  esac
-}
-
-__record_brewfile_missing() {
-  local missing=() line parsed package_type package_name
-  __brew_ensure_path
-  local installed_formulas installed_casks
-  installed_formulas="$(brew list --formula 2>/dev/null)" || return 1
-  installed_casks="$(brew list --cask 2>/dev/null)" || return 1
-  while IFS= read -r line; do
-    parsed="$(__parse_brewfile_entry "$line")" || continue
-    IFS=$'\t' read -r package_type package_name <<<"$parsed"
-    if [[ "$package_type" == "brew" ]]; then
-      __brew_declared_installed "$package_name" "$installed_formulas" || missing+=("brew:${package_name}")
-    elif [[ "$package_type" == "cask" ]]; then
-      __brew_declared_installed "$package_name" "$installed_casks" || missing+=("cask:${package_name}")
+# Print the installed names not declared under any of their names. Warns (on
+# stderr) when the Brewfile uses an old name. Without jq, prints all names.
+__brew_drop_renamed() {
+  local kind="$1" declared_nl="$2"
+  shift 2
+  if ! __command_exists jq; then
+    printf '%s\n' "$@"
+    return 0
+  fi
+  local filter info name other matched
+  if [[ "$kind" == cask ]]; then
+    filter='.casks[] | [.token, .full_token, (.old_tokens // [])[]] | @tsv'
+  else
+    filter='.formulae[] | [.name, .full_name, (.aliases // [])[], (.oldnames // [])[]] | @tsv'
+  fi
+  info="$(brew info --json=v2 "--${kind}" "$@" 2>/dev/null | jq -r "$filter" 2>/dev/null)" || info=""
+  if [[ -z "$info" ]]; then
+    printf '%s\n' "$@"
+    return 0
+  fi
+  local wanted
+  for wanted in "$@"; do
+    matched=""
+    while IFS=$'\t' read -r -a names; do
+      name="${names[0]}"
+      [[ "$name" == "$wanted" || "${names[1]}" == "$wanted" ]] || continue
+      for other in "${names[@]:2}"; do
+        if __list_contains "$other" "$declared_nl"; then
+          matched="$other"
+          break
+        fi
+      done
+      break
+    done <<<"$info"
+    if [[ -n "$matched" ]]; then
+      __print_warning "Brewfile lists \"${matched}\", now named \"${wanted}\"" >&2
+    else
+      printf '%s\n' "$wanted"
     fi
-  done <"$BREWFILE"
-  ((${#missing[@]} > 0)) && __save_failed_packages "${missing[@]}"
+  done
 }
 
+# Installed formulae (top-level, brew leaves -r) and casks missing from the
+# Brewfile, as "type<TAB>name" lines.
 __brewfile_extras_lines() {
-  local scope="${1:-cask}"
-  local include_brew=false include_cask=false
-  case "$scope" in
-    cask) include_cask=true ;;
-    brew) include_brew=true ;;
-    all)
-      include_brew=true
-      include_cask=true
-      ;;
-    *)
-      __print_error "Invalid sync scope: ${scope}"
-      return 1
-      ;;
-  esac
 
   if [[ "$DOT_OS" != "darwin" ]] || [[ ! -f "$BREWFILE" ]]; then
     return 0
@@ -841,32 +898,45 @@ __brewfile_extras_lines() {
     declared_cask_nl="$(printf '%s\n' "${declared_cask[@]}")"
   fi
 
-  if [[ "$include_brew" == true ]]; then
+  while IFS= read -r leaf; do
+    [[ -z "$leaf" ]] && continue
+    __brew_installed_declared "$leaf" "$declared_brew_nl" || extra_brew+=("$leaf")
+  done < <(brew leaves -r 2>/dev/null || true)
+
+  installed_casks="$(brew list --cask 2>/dev/null)" || installed_casks=""
+  while IFS= read -r package_name; do
+    [[ -z "$package_name" ]] && continue
+    __brew_installed_declared "$package_name" "$declared_cask_nl" || extra_cask+=("$package_name")
+  done <<<"$installed_casks"
+
+  # Drop extras the Brewfile already lists under an old name or alias
+  # (e.g. cloudflare-wrangler -> wrangler).
+  local kept=()
+  if ((${#extra_brew[@]} > 0)); then
     while IFS= read -r leaf; do
-      [[ -z "$leaf" ]] && continue
-      __brew_installed_declared "$leaf" "$declared_brew_nl" || extra_brew+=("$leaf")
-    done < <(brew leaves -r 2>/dev/null || true)
+      [[ -n "$leaf" ]] && kept+=("$leaf")
+    done < <(__brew_drop_renamed formula "$declared_brew_nl" "${extra_brew[@]}")
+    extra_brew=("${kept[@]+"${kept[@]}"}")
+  fi
+  kept=()
+  if ((${#extra_cask[@]} > 0)); then
+    while IFS= read -r leaf; do
+      [[ -n "$leaf" ]] && kept+=("$leaf")
+    done < <(__brew_drop_renamed cask "$declared_cask_nl" "${extra_cask[@]}")
+    extra_cask=("${kept[@]+"${kept[@]}"}")
   fi
 
-  if [[ "$include_cask" == true ]]; then
-    installed_casks="$(brew list --cask 2>/dev/null)" || installed_casks=""
-    while IFS= read -r package_name; do
-      [[ -z "$package_name" ]] && continue
-      __brew_installed_declared "$package_name" "$declared_cask_nl" || extra_cask+=("$package_name")
-    done <<<"$installed_casks"
-  fi
-
-  if [[ "$include_brew" == true ]] && ((${#extra_brew[@]} > 0)); then
+  if ((${#extra_brew[@]} > 0)); then
     printf 'brew\t%s\n' "${extra_brew[@]}"
   fi
-  if [[ "$include_cask" == true ]] && ((${#extra_cask[@]} > 0)); then
+  if ((${#extra_cask[@]} > 0)); then
     printf 'cask\t%s\n' "${extra_cask[@]}"
   fi
 }
 
 __report_brewfile_extras() {
   local lines package_type package_name
-  lines="$(__brewfile_extras_lines all)" || return 0
+  lines="$(__brewfile_extras_lines)" || return 0
   [[ -z "$lines" ]] && return 0
   __print_warning "Installed but not in Brewfile:"
   while IFS=$'\t' read -r package_type package_name; do
@@ -886,11 +956,10 @@ __brew_bundle_install() {
     return 0
   fi
   __print_info "Installing from Brewfile..."
-  if brew bundle install --file="$BREWFILE"; then
+  if __brew_bundle install; then
     __print_success "Brewfile installed"
   else
-    __record_brewfile_missing || true
-    __print_error "brew bundle install failed (dot check-packages | dot retry-failed)"
+    __print_error "brew bundle install failed; run ${SCRIPT_NAME} package sync to retry"
     return 1
   fi
 }
@@ -925,13 +994,12 @@ __update_homebrew_packages() {
       return 1
     fi
   fi
-  if ! brew bundle check --file="$BREWFILE" >/dev/null 2>&1; then
+  if ! __brew_bundle check >/dev/null 2>&1; then
     __print_info "Installing missing Brewfile entries..."
-    if brew bundle install --file="$BREWFILE"; then
+    if __brew_bundle install; then
       __print_success "Brewfile gap fill OK"
     else
-      __record_brewfile_missing || true
-      __print_warning "Some Brewfile packages missing (dot retry-failed)"
+      __print_warning "Some Brewfile packages failed to install; run ${SCRIPT_NAME} package sync to retry"
     fi
   fi
   __print_info "Pruning Homebrew..."
@@ -1584,107 +1652,6 @@ cmd_update() {
   __pi_sync || return 1
 }
 
-cmd_check_packages() {
-  __require_no_args check-packages "$@" || return 1
-  __print_header "Check Brewfile packages"
-  if [[ "$DOT_OS" != "darwin" ]]; then
-    __print_warning "check-packages is for macOS Homebrew"
-    return 0
-  fi
-  __brew_ensure_path
-  if ! __command_exists brew; then
-    __print_error "Homebrew not installed"
-    return 1
-  fi
-  local missing_brew=() missing_cask=() line parsed package_type package_name
-  local installed_formulas installed_casks
-  installed_formulas="$(brew list --formula 2>/dev/null)" || return 1
-  installed_casks="$(brew list --cask 2>/dev/null)" || return 1
-  while IFS= read -r line; do
-    parsed="$(__parse_brewfile_entry "$line")" || continue
-    IFS=$'\t' read -r package_type package_name <<<"$parsed"
-    if [[ "$package_type" == "brew" ]]; then
-      if __brew_declared_installed "$package_name" "$installed_formulas"; then
-        __print_success "brew ${package_name}"
-      else
-        missing_brew+=("$package_name")
-        __print_warning "missing brew: ${package_name}"
-      fi
-    elif [[ "$package_type" == "cask" ]]; then
-      if __brew_declared_installed "$package_name" "$installed_casks"; then
-        __print_success "cask ${package_name}"
-      else
-        missing_cask+=("$package_name")
-        __print_warning "missing cask: ${package_name}"
-      fi
-    fi
-  done <"$BREWFILE"
-  if ((${#missing_brew[@]} + ${#missing_cask[@]} == 0)); then
-    __print_success "All Brewfile brew/cask entries installed"
-    return 0
-  fi
-  __print_info "Run: ${SCRIPT_NAME} retry-failed"
-  return 1
-}
-
-cmd_retry_failed() {
-  __require_no_args retry-failed "$@" || return 1
-  __print_header "Retry failed packages"
-  __brew_ensure_path
-  local failed_files=() failed_file pending_file
-  while IFS= read -r failed_file; do
-    failed_files+=("$failed_file")
-  done < <(find "${PACKAGES_DIR}" -name "failed_packages_*.txt" -type f 2>/dev/null | sort)
-  if ((${#failed_files[@]} == 0)); then
-    if ! brew bundle check --file="$BREWFILE" >/dev/null 2>&1; then
-      __record_brewfile_missing
-      while IFS= read -r failed_file; do
-        failed_files+=("$failed_file")
-      done < <(find "${PACKAGES_DIR}" -name "failed_packages_*.txt" -type f 2>/dev/null | sort)
-    fi
-  fi
-  if ((${#failed_files[@]} == 0)); then
-    __print_info "No failed package list; running brew bundle install..."
-    brew bundle install --file="$BREWFILE"
-    return $?
-  fi
-  pending_file="$(mktemp)"
-  for failed_file in "${failed_files[@]}"; do
-    grep -v '^#' "$failed_file" >>"$pending_file" 2>/dev/null || true
-  done
-  sort -u -o "$pending_file" "$pending_file"
-  local retry_count=0 success_count=0 remaining=() package_info package_type package_name
-  while IFS= read -r package_info; do
-    [[ -z "$package_info" ]] && continue
-    ((retry_count++)) || true
-    if [[ "$package_info" =~ ^(brew|cask):(.+)$ ]]; then
-      package_type="${BASH_REMATCH[1]}"
-      package_name="${BASH_REMATCH[2]}"
-    else
-      __print_warning "Skipping unrecognized line: ${package_info}"
-      remaining+=("$package_info")
-      continue
-    fi
-    __print_info "Retrying ${package_type} ${package_name}..."
-    if __brew_install_one "$package_type" "$package_name" 2>/dev/null; then
-      __print_success "Installed ${package_name}"
-      ((success_count++)) || true
-    else
-      remaining+=("${package_type}:${package_name}")
-    fi
-  done <"$pending_file"
-  rm -f "$pending_file"
-  __print_info "Retry complete: ${success_count}/${retry_count}"
-  if ((${#remaining[@]} == 0)); then
-    rm -f "${failed_files[@]}"
-    __print_success "All recorded packages installed"
-    return 0
-  fi
-  __save_failed_packages "${remaining[@]}"
-  rm -f "${failed_files[@]}"
-  return 1
-}
-
 cmd_gen_ssh_key() {
   local email=""
   while [[ $# -gt 0 ]]; do
@@ -1777,10 +1744,10 @@ __doctor_brew_bundle() {
     __print_warning "Brewfile present but brew missing"
     return 1
   fi
-  if brew bundle check --file="$BREWFILE" >/dev/null 2>&1; then
+  if __brew_bundle check >/dev/null 2>&1; then
     __print_success "Brewfile packages satisfied"
   else
-    __print_warning "Brewfile has missing packages (run: brew bundle install --file=${BREWFILE})"
+    __print_warning "Brewfile has missing packages (run: ${SCRIPT_NAME} package sync)"
     return 1
   fi
 }
@@ -2033,9 +2000,7 @@ Commands:
   update              git pull, brew, stow, Vite+, Rex, agent skills, pi
   stow [check]        link home/ → ~  (--adopt)
   rex apply|reload    local Rex UI/Lua only (else use update)
-  package             Brewfile: list | add | remove | update | sync
-  check-packages      which Brewfile brew/cask entries are not installed
-  retry-failed        retry packages/failed_packages_*.txt or brew bundle
+  package             Brewfile: (status) | sync | add | remove
   gen-ssh-key         create ~/.ssh/id_ed25519
   doctor [--all]      health check (--all includes app-managed symlinks)
   link | unlink       PATH symlink (/usr/local/bin or ~/.local/bin)
@@ -2043,32 +2008,17 @@ Commands:
   completions         Zsh tab completion (stow home/.config/zsh/completions/_dot)
 
 Homebrew & Brewfile (${BREWFILE}):
-  Brewfile declares packages. The machine follows it; nothing auto-dumps brew.
+  The Brewfile lists what this Mac should have.
 
-  Routine:
-    ${SCRIPT_NAME} update
-      Installs/upgrades from Brewfile; warns if something installed is missing
-      from Brewfile. Fix with package sync (below).
-
-  Brewfile → machine (missing installs):
-    ${SCRIPT_NAME} check-packages
-    ${SCRIPT_NAME} retry-failed
-
-  Machine → Brewfile (record ad-hoc brew installs):
-    ${SCRIPT_NAME} package sync              preview (casks)
-    ${SCRIPT_NAME} package sync --yes          write Brewfile
-    ${SCRIPT_NAME} package sync --brew [--yes] formulae (brew leaves -r)
-    ${SCRIPT_NAME} package sync --all [--yes]  casks + formulae
-
-  One package:
-    ${SCRIPT_NAME} package add <name> [brew|cask]
-    ${SCRIPT_NAME} package remove <name>
-
-  More: ${SCRIPT_NAME} package help
+    ${SCRIPT_NAME} update                     also installs anything the Brewfile adds
+    ${SCRIPT_NAME} package                    show what doesn't match
+    ${SCRIPT_NAME} package sync               install what's missing, offer to record extras
+    ${SCRIPT_NAME} package add <name>         install one and add it to the Brewfile
+    ${SCRIPT_NAME} package remove <name>      uninstall one and drop it from the Brewfile
 
 Daily workflow:
   ${SCRIPT_NAME} update
-  drift warning → ${SCRIPT_NAME} package sync && ${SCRIPT_NAME} package sync --yes
+  "not in Brewfile" warning → ${SCRIPT_NAME} package sync
   Rex UI/font: stow && ${SCRIPT_NAME} rex apply  (then Cmd+Q Rex)
 EOF
 }
@@ -2099,8 +2049,10 @@ main() {
     update) cmd_update "$@" ;;
     stow) cmd_stow "$@" ;;
     package) cmd_package "$@" ;;
-    check-packages) cmd_check_packages "$@" ;;
-    retry-failed) cmd_retry_failed "$@" ;;
+    check-packages | retry-failed)
+      __print_error "'${SCRIPT_NAME} ${cmd}' was removed; use '${SCRIPT_NAME} package' or '${SCRIPT_NAME} package sync'"
+      return 1
+      ;;
     gen-ssh-key) cmd_gen_ssh_key "$@" ;;
     rex) cmd_rex "$@" ;;
     doctor) cmd_doctor "$@" ;;
