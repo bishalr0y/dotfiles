@@ -12,9 +12,8 @@ Personal dotfiles managed with GNU Stow and the `dot` CLI in this repo.
 ```bash
 git clone git@github.com:bishalr0y/dotfiles.git ~/dotfiles
 cd ~/dotfiles
-chmod +x dot
-./dot init
-./dot link
+./dot/bin/dot init
+./dot/bin/dot link
 ```
 
 ## Commands
@@ -23,16 +22,45 @@ Run `dot help` or `dot package help` in the repo for the full CLI reference.
 
 | Command | What it does |
 |---------|----------------|
-| `dot init` | Homebrew, Brewfile, stow, Bun, Vite+, fonts, SSH, Rex, Scroll Reverser, pi |
-| `dot init --skip-ssh` / `--skip-font` / `--headless` | Skip SSH, fonts, or both (headless) |
-| `dot update` | `git pull`, Homebrew upgrade, Brewfile gap-fill, cleanup, stow, Vite+ Node, Rex (incl. agent skill), pi; **warns** if brew/cask is installed but not in Brewfile |
+| `dot init` | Install every component (safe to rerun). `--headless`, `--skip-ssh`, `--skip-font` |
+| `dot update` | `git pull`, then update every component (Homebrew upgrade and Brewfile gap-fill, stow, Vite+ Node, Rex incl. agent skill, agent skills, pi); **warns** if brew/cask is installed but not in Brewfile |
+| `dot doctor` | Check every component; exits 1 only when a required one fails |
+| `dot components` | List components: platform, required, update step |
 | `dot stow` / `check` / `--adopt` | Stow `home/` → `~` |
 | `dot gen-ssh-key [email]` | Create `~/.ssh/id_ed25519` |
 | `dot rex apply` / `reload` | Local Rex UI or Lua only (see below) |
 | `dot package …` | Keep this Mac and the Brewfile matching — see below |
-| `dot doctor` | Tools, bundle, Rex drift, symlinks |
 | `dot link` / `unlink` | Symlink to `/usr/local/bin` or `~/.local/bin` |
 | `dot completions` | Zsh tab completion (`home/.config/zsh/completions/_dot` via stow) |
+
+`init`, `update` and `doctor` take `--only a,b` and `--skip a,b` (names from `dot components`); `init` and `update` take `--dry-run`.
+
+```bash
+dot update --only rex,pi    # update two components
+dot update --dry-run        # show what would run
+dot init --only font        # install one thing later
+```
+
+### How dot is built
+
+`dot` is Bash split into small files under `dot/`:
+
+```text
+dot/
+├── bin/dot               # entry point; sourcing it defines everything and runs nothing
+├── lib/                  # terminal-output, remote-download, run-lock, brewfile, registry, runner
+│   └── components/<name>.sh   # one per component
+├── commands/<command>.sh # cmd_<command>
+└── tests/run-tests       # shellcheck + bats (*.bats sit next to the code)
+```
+
+Everything `dot` installs is a **component**: one file in `dot/lib/components/` with an install step (`dot init`), an optional update step (`dot update`; without it update reruns install), and a check step (`dot doctor`). `init`, `update` and `doctor` walk the same ordered list (`DOT_COMPONENT_ORDER` in `dot/lib/component-registry.sh`), so a tool can't be installed by init and forgotten by update or doctor. A component is `required` (failure stops the run) or `optional` (warn and continue).
+
+Add one: create `dot/lib/components/<name>.sh` with `__define_component <name> <all|darwin|linux> <required|optional> "<description>"` and `component_<name>_install` / `_check` (and `_update` if it differs), add the name to `DOT_COMPONENT_ORDER`, then `dot/tests/run-tests` (the registry tests fail if a step is missing). A plain Homebrew package is not a component: `dot package add <name>`.
+
+`init` and `update` take a run lock (`~/.local/state/dot/run.lock`) so two runs can't overlap; if no `dot` is running, delete that directory. Remote installers (Homebrew, Bun, Vite+) are downloaded in full, with retries, before they run. When `git pull` changes `dot/`, `dot update` restarts itself on the new code.
+
+Tests: `dot/tests/run-tests` (needs `shellcheck` and `bats-core`, both in the Brewfile).
 
 ### Zsh completions
 

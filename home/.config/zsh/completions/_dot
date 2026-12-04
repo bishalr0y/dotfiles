@@ -14,6 +14,7 @@ _dot() {
     'package:Brewfile management'
     'gen-ssh-key:create SSH key'
     'doctor:health check'
+    'components:list what dot manages'
     'link:install dot on PATH'
     'unlink:remove PATH symlink'
     'edit:open dotfiles in EDITOR'
@@ -37,14 +38,35 @@ _dot() {
         stow) _dot_stow ;;
         rex) _dot_rex ;;
         package) _dot_package ;;
+        update) _dot_update ;;
         doctor) _dot_doctor ;;
       esac
       ;;
   esac
 }
 
+_dot_components() {
+  local -a names
+  names=(${(f)"$(dot components 2>/dev/null | awk 'NR>1 {print $1}')"})
+  _values -s , 'component' $names
+}
+
+_dot_selection_opts() {
+  _arguments \
+    '--only[only these components]:components:_dot_components' \
+    '--skip[skip these components]:components:_dot_components' \
+    '--dry-run[print the plan, change nothing]'
+}
+
+_dot_update() {
+  _dot_selection_opts
+}
+
 _dot_init() {
   _arguments \
+    '--only[only these components]:components:_dot_components' \
+    '--skip[skip these components]:components:_dot_components' \
+    '--dry-run[print the plan, change nothing]' \
     '--skip-ssh[skip SSH key generation]' \
     '--skip-font[skip private fonts]' \
     '--headless[non-interactive; skip SSH and fonts]'
@@ -65,7 +87,10 @@ _dot_rex() {
 }
 
 _dot_doctor() {
-  _arguments '--all[include app-managed symlinks]'
+  _arguments \
+    '--only[only these components]:components:_dot_components' \
+    '--skip[skip these components]:components:_dot_components' \
+    '--all[include app-managed symlinks]'
 }
 
 _dot_brewfile_packages() {

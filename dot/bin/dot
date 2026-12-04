@@ -1,0 +1,27 @@
+#!/usr/bin/env bash
+# Dotfiles maintenance CLI for bishalr0y/dotfiles.
+# Entry point: finds the repo, loads lib/, runs dot_main. Sourcing this file
+# (tests do) defines every function and runs nothing.
+
+__dot_resolve_source() {
+  local source="${BASH_SOURCE[1]}" dir
+  while [[ -L "$source" ]]; do
+    dir="$(cd -P "$(dirname "$source")" && pwd)"
+    source="$(readlink "$source")"
+    [[ "$source" != /* ]] && source="${dir}/${source}"
+  done
+  printf '%s/%s\n' "$(cd -P "$(dirname "$source")" && pwd)" "$(basename "$source")"
+}
+
+DOT_BIN="$(__dot_resolve_source)"
+DOT_CLI_DIR="$(cd -P "$(dirname "$DOT_BIN")/.." && pwd)"
+DOTFILES_DIR="$(cd -P "${DOT_CLI_DIR}/.." && pwd)"
+unset -f __dot_resolve_source
+
+# shellcheck source=../lib/dot-lib.sh
+source "${DOT_CLI_DIR}/lib/dot-lib.sh"
+
+if [[ "${BASH_SOURCE[0]}" == "$0" ]]; then
+  set -euo pipefail
+  dot_main "$@"
+fi

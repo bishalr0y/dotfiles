@@ -1,0 +1,14 @@
+#!/usr/bin/env bash
+# Lint and test: runs every *.bats file. Needs: brew install shellcheck bats-core
+set -euo pipefail
+cd "$(dirname "${BASH_SOURCE[0]}")/../.."
+
+for tool in shellcheck bats; do
+  command -v "$tool" >/dev/null || { echo "missing: $tool (brew install shellcheck bats-core)" >&2; exit 1; }
+done
+
+echo "==> shellcheck"
+shellcheck -x -S warning dot/bin/dot dot/tests/run-tests dot/lib/*.sh dot/lib/components/*.sh dot/commands/*.sh
+
+echo "==> bats"
+bats dot/lib/*.bats dot/lib/components/*.bats dot/commands/*.bats

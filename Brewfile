@@ -9,6 +9,8 @@ tap "derailed/k9s", trusted: true
 tap "jesseduffield/lazygit", trusted: true
 # Bourne-Again SHell, a UNIX command interpreter
 brew "bash"
+# Bash Automated Testing System
+brew "bats-core"
 # Arbitrary precision numeric processing language
 brew "bc"
 # GNU File, Shell, and Text utilities
@@ -57,6 +59,8 @@ brew "protobuf"
 brew "rclone"
 # Search tool like grep and The Silver Searcher
 brew "ripgrep"
+# Static analysis and lint tool, for (ba)sh scripts
+brew "shellcheck"
 # Generate type safe Go from SQL
 brew "sqlc"
 # Cross-shell prompt for astronauts
