@@ -8,9 +8,9 @@ TypeScript, ESM-only. Dotfiles source for `~/.pi` (stow from repo root). Local e
 
 ```
 home/.pi/
-├── AGENTS.md
 ├── .gitignore                     # build/env noise under this tree (tracked)
 └── agent/
+    ├── AGENTS.md                  # this file (tracked via .gitignore un-ignore)
     ├── settings.json              # theme, npm packages (tracked)
     ├── themes/
     │   └── catppuccin-macchiato.json
@@ -111,7 +111,7 @@ Agents often work in `~/.pi` and see ignored files next to tracked ones. Rules l
 
 ### Tracked (edit in dotfiles, then stow)
 
-- `home/.pi/AGENTS.md`
+- `home/.pi/agent/AGENTS.md`
 - `home/.pi/.gitignore`
 - `home/.pi/agent/settings.json`
 - `home/.pi/agent/themes/*.json` (e.g. `catppuccin-macchiato.json`)
@@ -159,6 +159,51 @@ Applies under the stowed tree; do not force-add:
 
 - Do **not** `git commit` or `git push` unless the user explicitly asks in the current task.
 - Never add the model, agent, or AI as a **co-author** on commits (no `Co-authored-by`, no `git commit --author` for the agent, no trailer attributing the assistant).
+
+### Commit messages
+
+Follow [Conventional Commits 1.0.0](https://www.conventionalcommits.org/en/v1.0.0/). Older history in this repo does not use it; new commits must.
+
+```
+<type>[optional scope][!]: <description>
+
+[optional body]
+
+[optional footer(s)]
+```
+
+Spec rules (RFC 2119 MUST/MAY from the spec):
+
+- Prefix is a **type** noun, then optional `(scope)`, optional `!`, then a required `: ` (colon and space).
+- `feat` MUST be used for a new feature (SemVer MINOR). `fix` MUST be used for a bug fix (SemVer PATCH).
+- Other types are allowed. Use the commitlint/Angular set: `build`, `chore`, `ci`, `docs`, `style`, `refactor`, `perf`, `test` (plus `revert`). They have no SemVer effect unless breaking.
+- **Scope**: a noun for a section of the codebase, in parentheses, e.g. `feat(parser):`.
+- **Description**: required, directly after the prefix; a short summary of the code changes.
+- **Body**: optional, starts one blank line after the description, free-form, any number of paragraphs.
+- **Footers**: optional, start one blank line after the body. Each is `Token: value` or `Token #value`, in git-trailer style. The token uses `-` instead of spaces (e.g. `Reviewed-by`, `Refs`). `BREAKING CHANGE` is the exception and may contain a space.
+- **Breaking changes** (SemVer MAJOR, any type): put `!` immediately before the `:` and/or add a footer `BREAKING CHANGE: <description>` (uppercase; `BREAKING-CHANGE` is a synonym). With `!`, the footer may be omitted and the description states the breakage.
+- **Reverts**: use `revert:` with a footer listing the reverted SHAs, e.g. `Refs: 676104e, a215868`.
+- If a change fits more than one type, make multiple commits.
+
+House style (our choices; the spec doesn't require them):
+
+- Lowercase type and description start, imperative mood, no trailing period, first line ~72 characters or fewer.
+- Pick the type that matches the change; don't default to `chore`.
+- Use a body only when the why isn't obvious; wrap at ~72 columns.
+- No `Co-authored-by` or other AI attribution trailers (see above).
+- Pass the message with `git commit -F <file>` or a heredoc. Do not open an editor.
+
+Examples:
+
+```
+feat(dot): add package sync --yes flag
+fix(pi): load AGENTS.md from the agent dir
+docs: correct spelling of CHANGELOG
+feat(api)!: send an email to the customer when a product is shipped
+feat!: drop support for Node 6
+
+BREAKING CHANGE: use JavaScript features not available in Node 6.
+```
 
 ## Commands (quick reference)
 

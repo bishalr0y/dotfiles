@@ -79,8 +79,6 @@ brew "zoxide"
 brew "zsh-autosuggestions"
 # Fish shell like syntax highlighting for zsh
 brew "zsh-syntax-highlighting"
-# Terminal process manager
-brew "bishalr0y/bishalr0y/pman", trusted: true
 # Terminal-based AI coding assistant
 cask "claude-code@latest"
 # Voice and text chat software

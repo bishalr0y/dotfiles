@@ -56,6 +56,7 @@ home/.pi/agent/mcp-npx-cache.json
 home/.pi/agent/mcp-auth.json
 
 !home/.pi/agent/settings.json
+!home/.pi/agent/AGENTS.md
 !home/.pi/agent/themes/
 !home/.pi/agent/themes/catppuccin-macchiato.json
 !home/.pi/agent/extensions/
