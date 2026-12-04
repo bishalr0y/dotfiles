@@ -93,7 +93,7 @@ Vite+ runtime files under `~/.config/vite-plus/` are gitignored (installer-owned
 
 ### Claude Code
 
-`claude-code` cask in Brewfile. Upgrades with `dot update`. Policy in `home/.claude/settings.json` (stowed); login and sessions stay local (`home/.claude.json` and most of `~/.claude/` are gitignored).
+`claude-code@latest` cask in Brewfile. Upgrades with `dot update`. Policy in `home/.claude/settings.json` (stowed); login and sessions stay local (`home/.claude.json` and most of `~/.claude/` are gitignored).
 
 Shared skills: `home/.agents/skills/`. Claude-only skills (e.g. `rex`) live under `~/.claude/skills/` and are not tracked.
 

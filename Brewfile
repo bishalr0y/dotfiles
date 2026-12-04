@@ -78,7 +78,7 @@ brew "zsh-syntax-highlighting"
 # Terminal process manager
 brew "bishalr0y/bishalr0y/pman", trusted: true
 # Terminal-based AI coding assistant
-cask "claude-code"
+cask "claude-code@latest"
 # Voice and text chat software
 cask "discord"
 # Terminal emulator that uses platform-native UI and GPU acceleration
