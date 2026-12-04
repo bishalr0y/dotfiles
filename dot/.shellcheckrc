@@ -1,6 +1,6 @@
 # Globals are shared across the files dot sources, so shellcheck can't see their uses.
 disable=SC2034
 # Pre-existing patterns carried over verbatim from the single-file script.
-disable=SC2155,SC2318,SC1010
+disable=SC2155,SC1010
 # Labels shown to the user, not paths.
 disable=SC2088

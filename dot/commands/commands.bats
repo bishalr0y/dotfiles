@@ -62,3 +62,13 @@ setup() {
   run "${BATS_TEST_TMPDIR}/dot-link" --version
   [ "$status" -eq 0 ]
 }
+
+@test "dot link and unlink manage a PATH symlink" {
+  [ ! -w /usr/local/bin ] || skip "would touch the real /usr/local/bin"
+  mkdir -p "${HOME}/.local/bin"
+  run "$DOT" link
+  [ "$status" -eq 0 ]
+  { [ -L "${HOME}/.local/bin/dot" ] || [ -L /usr/local/bin/dot ]; }
+  [ "$(readlink "${HOME}/.local/bin/dot" 2>/dev/null || readlink /usr/local/bin/dot)" = "${DOT_TEST_ROOT}/dot/bin/dot" ]
+  run "$DOT" unlink
+}

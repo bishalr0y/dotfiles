@@ -2,7 +2,8 @@
 cmd_link() {
   __require_no_args link "$@" || return 1
   __print_header "Link dot on PATH"
-  local target_dir="/usr/local/bin" link_path="${target_dir}/${SCRIPT_NAME}"
+  local target_dir="/usr/local/bin" link_path
+  link_path="${target_dir}/${SCRIPT_NAME}"
   if [[ ! -w "$target_dir" ]]; then
     __print_info "Using ~/.local/bin (no write access to /usr/local/bin)"
     target_dir="${HOME}/.local/bin"
