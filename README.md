@@ -95,7 +95,7 @@ Vite+ runtime files under `~/.config/vite-plus/` are gitignored (installer-owned
 
 `claude-code@latest` cask in Brewfile. Upgrades with `dot update`. Policy in `home/.claude/settings.json` (stowed); login and sessions stay local (`home/.claude.json` and most of `~/.claude/` are gitignored).
 
-Shared skills: `home/.agents/skills/`. The `rex` skill is written by `rex skill setup` (run by `dot init` and `dot update`) into both `home/.agents/skills/rex` (tracked, used by pi) and `~/.claude/skills/rex` (untracked). It is a stub that defers to the installed Rex CLI, so it needs no manual syncing.
+Shared skills: `home/.agents/skills/` (pi reads them). The `rex` skill is written there by `rex skill setup --agent pi` (run by `dot init` and `dot update`); it is a stub that defers to the installed Rex CLI, so it needs no manual syncing.
 
 First run: `claude auth login` (check with `claude auth status`).
 

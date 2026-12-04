@@ -21,7 +21,7 @@ is recorded in [SOURCES.md](SOURCES.md).
 | `plannotator-last` | `/plannotator-last` | Annotate the latest assistant message. |
 | `plannotator-review` | `/plannotator-review` | Review changes or a PR in Plannotator. |
 
-`rex` is written by `rex skill setup` (a stub that defers to the Rex CLI). Claude Code gets its own copy in `~/.claude/skills/rex`, which is not tracked.
+`rex` is written by `rex skill setup --agent pi` (a stub that defers to the Rex CLI).
 
 ## Notes
 

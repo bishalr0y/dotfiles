@@ -1319,7 +1319,7 @@ __setup_rex_terminfo() {
 __setup_rex_agents() {
   local rex_bin
   rex_bin="$(__rex_cli)" || return 0
-  if "$rex_bin" skill setup >/dev/null 2>&1; then
+  if "$rex_bin" skill setup --agent pi >/dev/null 2>&1; then
     __print_success "Rex agent skill installed"
   else
     __print_warning "rex skill setup failed (optional)"
