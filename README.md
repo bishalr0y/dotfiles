@@ -25,7 +25,7 @@ Run `dot help` or `dot package help` in the repo for the full CLI reference.
 |---------|----------------|
 | `dot init` | Homebrew, Brewfile, stow, Bun, Vite+, fonts, SSH, Rex, Scroll Reverser, pi |
 | `dot init --skip-ssh` / `--skip-font` / `--headless` | Skip SSH, fonts, or both (headless) |
-| `dot update` | `git pull`, Homebrew upgrade, Brewfile gap-fill, cleanup, stow, Vite+ Node, Rex, pi; **warns** if brew/cask is installed but not in Brewfile |
+| `dot update` | `git pull`, Homebrew upgrade, Brewfile gap-fill, cleanup, stow, Vite+ Node, Rex (incl. agent skill), pi; **warns** if brew/cask is installed but not in Brewfile |
 | `dot stow` / `check` / `--adopt` | Stow `home/` → `~` |
 | `dot gen-ssh-key [email]` | Create `~/.ssh/id_ed25519` |
 | `dot rex apply` / `reload` | Local Rex UI or Lua only (see below) |
@@ -95,7 +95,7 @@ Vite+ runtime files under `~/.config/vite-plus/` are gitignored (installer-owned
 
 `claude-code@latest` cask in Brewfile. Upgrades with `dot update`. Policy in `home/.claude/settings.json` (stowed); login and sessions stay local (`home/.claude.json` and most of `~/.claude/` are gitignored).
 
-Shared skills: `home/.agents/skills/`. Claude-only skills (e.g. `rex`) live under `~/.claude/skills/` and are not tracked.
+Shared skills: `home/.agents/skills/`. The `rex` skill is written by `rex skill setup` (run by `dot init` and `dot update`) into both `home/.agents/skills/rex` (tracked, used by pi) and `~/.claude/skills/rex` (untracked). It is a stub that defers to the installed Rex CLI, so it needs no manual syncing.
 
 First run: `claude auth login` (check with `claude auth status`).
 

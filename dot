@@ -1646,6 +1646,7 @@ cmd_update() {
     __reload_rex_config || __print_warning "Rex config reload failed; continuing"
     __apply_rex_app_settings || __print_warning "Rex app settings failed; continuing"
     __import_rex_theme || true
+    __setup_rex_agents || true
     __setup_scroll_reverser || __print_warning "Scroll Reverser setup failed; continuing"
   fi
   __update_remote_skills || __print_warning "Agent skills update had issues; continuing"
