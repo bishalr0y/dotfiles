@@ -10,10 +10,12 @@
     "git:github.com/dmmulroy/pi-web-tools",
     "npm:@plannotator/pi-extension",
     "npm:pi-cursor-sdk",
-    "git:github.com/dmmulroy/pi-claude-cli"
+    "git:github.com/dmmulroy/pi-claude-cli",
+    "npm:pi-plan-limits"
   ],
   "lastChangelogVersion": "1.8.0",
   "extensionChangelogVersions": {
-    "{\"source\":\"npm:pi-cursor-sdk\",\"scope\":\"user\"}": "0.5.52"
+    "{\"source\":\"npm:pi-cursor-sdk\",\"scope\":\"user\"}": "0.5.52",
+    "{\"source\":\"npm:pi-plan-limits\",\"scope\":\"user\"}": "0.1.2"
   }
 }

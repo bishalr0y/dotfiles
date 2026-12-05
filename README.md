@@ -131,6 +131,8 @@ First run: `claude auth login` (check with `claude auth status`). `dot doctor` c
 
 **Pi web search:** [pi-web-tools](https://github.com/dmmulroy/pi-web-tools) is in `settings.json`. Put `export EXA_API_KEY="…"` in untracked `~/.zshrc.local` (create it yourself; `dot init` warns if it's missing). `home/.zshrc` sources it and builds `PI_WEB_TOOLS_EXA_ENDPOINT` from the key. Start pi from a new shell after setting it (`/reload` doesn't pick up env vars).
 
+**Pi plan limits:** [pi-plan-limits](https://github.com/bishalr0y/pi-plan-limits) is in `settings.json` (or run `pi install npm:pi-plan-limits`). It shows Claude, Cursor and Codex plan usage and reset times in the footer, and `/plan-limits` lists them all. It reuses the existing logins (Claude Code, cursor-agent, pi's `openai-codex`); nothing to configure.
+
 ## Stow layout
 
 ```bash

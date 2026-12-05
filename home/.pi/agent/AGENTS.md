@@ -68,13 +68,16 @@ Skills live in `home/.agents/skills/` (stow to `~/.agents/skills/`). Do not copy
   "packages": [
     "git:github.com/dmmulroy/pi-web-tools",
     "npm:@plannotator/pi-extension",
-    "npm:pi-cursor-sdk"
+    "npm:pi-cursor-sdk",
+    "git:github.com/dmmulroy/pi-claude-cli",
+    "npm:pi-plan-limits"
   ]
 }
 ```
 
 - **pi-cursor-sdk** — Cursor-backed runs; auth and runtime state stay local (not in git).
 - **@plannotator/pi-extension** — plan/review; related skills under `home/.agents/skills/plannotator*`.
+- **pi-plan-limits** — own package ([repo](https://github.com/bishalr0y/pi-plan-limits)); footer + `/plan-limits` for Claude/Cursor/Codex plan usage and reset times. Change it in its repo and publish to npm, then `pi update`; don't edit the installed copy under `agent/npm/`.
 - **pi-web-tools** — `websearch` / `webfetch` via Exa (or Parallel) MCP; works with any Pi model including cursor-sdk. Set `EXA_API_KEY` in `~/.zshrc.local`; `home/.zshrc` derives `PI_WEB_TOOLS_EXA_ENDPOINT` from it (see repo `README.md`).
 
 Local extensions load from `agent/extensions/` without listing them in `settings.json`. Reload after edits: `/reload`.
