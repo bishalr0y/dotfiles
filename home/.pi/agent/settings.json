@@ -14,6 +14,6 @@
   ],
   "lastChangelogVersion": "1.8.0",
   "extensionChangelogVersions": {
-    "{\"source\":\"npm:pi-cursor-sdk\",\"scope\":\"user\"}": "0.5.49"
+    "{\"source\":\"npm:pi-cursor-sdk\",\"scope\":\"user\"}": "0.5.52"
   }
 }

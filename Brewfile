@@ -1,6 +1,7 @@
 tap "abue-ammar/tinycast", trusted: true
 tap "anomalyco/tap", "https://github.com/anomalyco/homebrew-tap.git", trusted: true
 tap "bishalr0y/bishalr0y", trusted: true
+tap "bishalr0y/tap", trusted: true
 tap "caarlos0/tap", trusted: true
 tap "charmbracelet/tap", trusted: true
 tap "crmne/tap", trusted: { casks: ["spotifast"] }
@@ -13,6 +14,10 @@ brew "bash"
 brew "bats-core"
 # Arbitrary precision numeric processing language
 brew "bc"
+# Terminal process manager
+brew "bishalr0y/tap/pman", trusted: true
+# Pull parts of GitHub repositories onto disk and keep them in sync
+brew "bishalr0y/tap/tweeze", trusted: true
 # GNU File, Shell, and Text utilities
 brew "coreutils"
 # Read PDFs, markdown files and web articles in the terminal, and review diffs
@@ -71,6 +76,8 @@ brew "stow"
 brew "terminal-notifier"
 # Display directories as trees (with optional color/HTML output)
 brew "tree"
+# Your CLI home video recorder
+brew "vhs"
 # CLI tool for Cloudflare Workers
 brew "wrangler"
 # Shell extension to navigate your filesystem faster

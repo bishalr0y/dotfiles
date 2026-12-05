@@ -125,7 +125,7 @@ Vite+ runtime files under `~/.config/vite-plus/` are gitignored (installer-owned
 
 Shared skills: `home/.agents/skills/` (pi reads them). The `rex` skill is written there by `rex skill setup --agent pi` (run by `dot init` and `dot update`); it is a stub that defers to the installed Rex CLI, so it needs no manual syncing.
 
-First run: `claude auth login` (check with `claude auth status`).
+First run: `claude auth login` (check with `claude auth status`). `dot doctor` checks the cask, `claude` on PATH, minimum version for pi-claude-cli, and subscription login; `dot update` reinstalls the cask when Homebrew reports it installed but the binary is missing.
 
 **In pi:** [pi-claude-cli](https://github.com/dmmulroy/pi-claude-cli) is listed in `home/.pi/agent/settings.json`, so pi installs it on first start (or run `pi install git:github.com/dmmulroy/pi-claude-cli`). It uses the Claude login above. In pi, pick a model under `pi-claude-cli` with `/model`, and check it with `/pi-claude-cli-status`. Don't accept its `claude update` prompt — Homebrew owns updates (`dot update`); `autoUpdatesChannel: stable` keeps its version check matched to the stable cask.
 

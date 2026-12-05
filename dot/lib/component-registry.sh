@@ -15,6 +15,7 @@
 DOT_COMPONENT_ORDER=(
   core
   homebrew
+  claude_code
   stow
   bun
   vite_plus
