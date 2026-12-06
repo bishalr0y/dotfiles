@@ -41,15 +41,15 @@
       "updatedAt": "2026-12-05T06:38:54.713Z"
     },
     "handoff": {
-      "commit": "fe3b143d813e0d9f0b22531e4e4c5f239745d643",
+      "commit": "f72828b1963140a33111a18bb3c4c64ebac305bc",
       "installedAt": "2026-12-01T16:04:13.487Z",
       "pluginName": "mattpocock-skills",
-      "skillFolderHash": "ce24892bd2d4b9e7fd5ac9b95c03175e18bef388",
+      "skillFolderHash": "44fecd2acde867438e5373f50921487af6313a83",
       "skillPath": "skills/productivity/handoff/SKILL.md",
       "source": "mattpocock/skills",
       "sourceType": "github",
       "sourceUrl": "https://github.com/mattpocock/skills.git",
-      "updatedAt": "2026-12-01T16:04:13.487Z"
+      "updatedAt": "2026-12-06T03:36:59.015Z"
     },
     "show-me": {
       "commit": "4d69d20f6e9b57b4fcf0d501ccfb1be961f0f329",
