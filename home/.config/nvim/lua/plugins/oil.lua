@@ -15,6 +15,13 @@ return {
   dependencies = { "nvim-tree/nvim-web-devicons" },
   keys = {
     {
+      "<leader>e",
+      function()
+        require("oil").toggle_float()
+      end,
+      desc = "Open parent directory in floating window",
+    },
+    {
       "-",
       function()
         require("oil").toggle_float()

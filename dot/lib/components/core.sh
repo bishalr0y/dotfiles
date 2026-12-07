@@ -77,11 +77,22 @@ component_core_install() {
   __print_success "git"
 }
 
+# Tools the Neovim config shells out to. Run each one: a command can exist and
+# still be broken (e.g. an npm package whose binary was never downloaded).
+__core_check_nvim_tools() {
+  local hint="run: ${SCRIPT_NAME} package sync"
+  __doctor_check --warn --hint "$hint" "ripgrep (nvim grep)" rg --version
+  __doctor_check --warn --hint "$hint" "fd (nvim file finder)" fd --version
+  __doctor_check --warn --hint "$hint" "lazygit" lazygit --version
+  __doctor_check --warn --hint "$hint" "tree-sitter (nvim parsers)" tree-sitter --version
+}
+
 component_core_check() {
   __print_info "Platform: ${DOT_OS:-unknown}"
   __doctor_check "git" __command_exists git
   __doctor_check --warn "Dotfiles repo: ${DOTFILES_DIR}" test -d "${DOTFILES_DIR}/.git"
   __doctor_check --warn "nvim" __command_exists nvim
+  __core_check_nvim_tools
   __doctor_check --warn "jq" __command_exists jq
   if __doctor_broken_symlinks "${DOT_DOCTOR_ALL:-false}"; then
     DOT_DOCTOR_OK=$((DOT_DOCTOR_OK + 1))

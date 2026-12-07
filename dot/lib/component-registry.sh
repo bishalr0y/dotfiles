@@ -14,6 +14,7 @@
 
 DOT_COMPONENT_ORDER=(
   core
+  rust
   homebrew
   claude_code
   stow

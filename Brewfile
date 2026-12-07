@@ -76,6 +76,8 @@ brew "stow"
 brew "terminal-notifier"
 # Display directories as trees (with optional color/HTML output)
 brew "tree"
+# Parser generator tool
+brew "tree-sitter-cli"
 # Your CLI home video recorder
 brew "vhs"
 # CLI tool for Cloudflare Workers
@@ -133,5 +135,4 @@ go "github.com/swaggo/swag/cmd/swag"
 go "github.com/bishalr0y/toki/cmd/toki"
 cargo "rustlings"
 npm "pnpm"
-npm "tree-sitter-cli"
 npm "typescript"

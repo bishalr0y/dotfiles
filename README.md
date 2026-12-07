@@ -23,7 +23,7 @@ Run `dot help` or `dot package help` in the repo for the full CLI reference.
 | Command | What it does |
 |---------|----------------|
 | `dot init` | Install every component (safe to rerun). `--headless`, `--skip-ssh`, `--skip-font` |
-| `dot update` | `git pull`, then update every component (Homebrew upgrade and Brewfile gap-fill, stow, Vite+ Node, Rex incl. agent skill, agent skills, pi); **warns** if brew/cask is installed but not in Brewfile |
+| `dot update` | `git pull`, then update every component (Homebrew upgrade and Brewfile gap-fill, stow, Rust toolchain, Vite+ Node, Rex incl. agent skill, agent skills, pi); **warns** if brew/cask is installed but not in Brewfile |
 | `dot doctor` | Check every component; exits 1 only when a required one fails |
 | `dot components` | List components: platform, required, update step |
 | `dot stow` / `check` / `--adopt` | Stow `home/` → `~` |
