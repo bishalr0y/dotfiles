@@ -16,6 +16,7 @@ DOT_COMPONENT_ORDER=(
   core
   rust
   homebrew
+  cloudflare
   claude_code
   stow
   bun

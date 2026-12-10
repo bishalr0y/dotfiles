@@ -22,7 +22,6 @@ alias vi="nvim"
 alias l="ls -la"
 alias c="clear"
 alias lg="lazygit"
-alias wr="wrangler"
 
 # dotfiles management
 # Re-stows the home package from anywhere (no cd needed) — uses -d for stow dir and -t for target
@@ -57,6 +56,8 @@ source $(brew --prefix)/share/zsh-autosuggestions/zsh-autosuggestions.zsh
 source $(brew --prefix)/share/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh
 # bun completions
 [ -s "/Users/bishal/.bun/_bun" ] && source "/Users/bishal/.bun/_bun"
+# cf (Cloudflare CLI) completions, written by `cf complete zsh --install`
+[ -f "$HOME/Library/Preferences/cloudflare/completions/cf.zsh" ] && source "$HOME/Library/Preferences/cloudflare/completions/cf.zsh"
 
 # pnpm
 export PNPM_HOME="${PNPM_HOME:-$HOME/Library/pnpm}"

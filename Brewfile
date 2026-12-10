@@ -56,6 +56,8 @@ brew "libpq", link: true
 brew "mole"
 # Ambitious Vim-fork focused on extensibility and agility
 brew "neovim"
+# Open-source, cross-platform JavaScript runtime environment
+brew "node"
 # ISO-C API and CLI for generating UUIDs
 brew "ossp-uuid"
 # Protocol buffers (Google's data interchange format)
@@ -80,8 +82,6 @@ brew "tree"
 brew "tree-sitter-cli"
 # Your CLI home video recorder
 brew "vhs"
-# CLI tool for Cloudflare Workers
-brew "wrangler"
 # Shell extension to navigate your filesystem faster
 brew "zoxide"
 # Fish-like fast/unobtrusive autosuggestions for zsh
@@ -134,5 +134,6 @@ go "honnef.co/go/tools/cmd/staticcheck"
 go "github.com/swaggo/swag/cmd/swag"
 go "github.com/bishalr0y/toki/cmd/toki"
 cargo "rustlings"
+npm "cf"
 npm "pnpm"
 npm "typescript"

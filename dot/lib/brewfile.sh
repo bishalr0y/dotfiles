@@ -122,7 +122,7 @@ __brewfile_extras_lines() {
   done <<<"$installed_casks"
 
   # Drop extras the Brewfile already lists under an old name or alias
-  # (e.g. cloudflare-wrangler -> wrangler).
+  # (Homebrew renames and aliases formulae and casks over time).
   local kept=()
   if ((${#extra_brew[@]} > 0)); then
     while IFS= read -r leaf; do

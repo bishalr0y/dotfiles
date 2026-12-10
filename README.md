@@ -135,6 +135,10 @@ First run: `claude auth login` (check with `claude auth status`). `dot doctor` c
 
 **Pi plan limits:** [pi-plan-limits](https://github.com/bishalr0y/pi-plan-limits) is in `settings.json` (or run `pi install npm:pi-plan-limits`). It shows Claude, Cursor and Codex plan usage and reset times in the footer, and `/plan-limits` lists them all. It reuses the existing logins (Claude Code, cursor-agent, pi's `openai-codex`); nothing to configure.
 
+### Cloudflare CLI (cf)
+
+`npm "cf"` in the Brewfile (Cloudflare's CLI; not Homebrew's unrelated `cf` formula). The `cloudflare` component runs after `homebrew`: `dot init` writes zsh completions (`cf complete zsh --install`, sourced by `home/.zshrc`), `dot update` runs `cf self-update` and regenerates them, `dot doctor` checks both.
+
 ## Stow layout
 
 ```bash
