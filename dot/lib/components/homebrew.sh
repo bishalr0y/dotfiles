@@ -110,9 +110,15 @@ component_homebrew_update() {
   return 0
 }
 
+__brewfile_node_ok() {
+  ! __brewfile_npm_without_node
+}
+
 component_homebrew_check() {
   __brew_ensure_path
   __doctor_check --hint "run: ${SCRIPT_NAME} init --only homebrew" "brew" __command_exists brew || return 0
   [[ -f "$BREWFILE" ]] || return 0
+  __doctor_check --warn --hint "run: ${SCRIPT_NAME} package add node" "Brewfile declares node for its npm entries" \
+    __brewfile_node_ok
   __doctor_check --warn --hint "run: ${SCRIPT_NAME} package sync" "Brewfile packages satisfied" __brew_bundle check
 }

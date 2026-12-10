@@ -167,6 +167,21 @@ __brew_bundle() {
   PATH="${prefix}/bin:${PATH}" brew bundle "$@" --file="$BREWFILE"
 }
 
+# Brewfile npm entries install with Homebrew's npm, so Node must be declared
+# itself. Left as a dependency of another formula, removing that formula
+# autoremoves Node and breaks every npm entry. Succeeds when this is wrong:
+# npm entries but no brew "node" (or node@NN).
+__brewfile_npm_without_node() {
+  local line parsed ptype pname has_npm=false
+  while IFS= read -r line; do
+    parsed="$(__parse_brewfile_entry "$line")" || continue
+    IFS=$'\t' read -r ptype pname <<<"$parsed"
+    [[ "$ptype" == brew && ( "$pname" == node || "$pname" == node@* ) ]] && return 1
+    [[ "$ptype" == npm ]] && has_npm=true
+  done <"$BREWFILE"
+  [[ "$has_npm" == true ]]
+}
+
 __brew_ensure_path() {
   if [[ "$DOT_OS" != "darwin" ]]; then
     return 0

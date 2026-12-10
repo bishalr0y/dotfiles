@@ -79,6 +79,8 @@ dot package remove <name>     # uninstall one and drop it
 
 After a plain `brew install`, `dot update` warns that the package is not in the Brewfile; run `dot package sync` and answer `y` to record it. `--yes` skips the question.
 
+`npm "…"` entries (e.g. `pnpm`, `typescript`, Cloudflare's `cf`) install with Homebrew's npm, so the Brewfile lists `brew "node"` itself. Without it, Node is only some formula's dependency and uninstalling that formula autoremoves it; `dot package` and `dot doctor` warn when it is missing. `go`/`cargo`/`npm` entries are edited by hand.
+
 ### Daily workflow
 
 ```text

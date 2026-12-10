@@ -39,6 +39,18 @@ EOF
   ! __brewfile_has_entry brew nope
 }
 
+@test "__brewfile_npm_without_node flags npm entries without brew node" {
+  ! __brewfile_npm_without_node
+  echo 'npm "cf"' >>"$BREWFILE"
+  __brewfile_npm_without_node
+  echo '# brew "node"' >>"$BREWFILE"
+  __brewfile_npm_without_node
+  echo 'brew "node@24"' >>"$BREWFILE"
+  ! __brewfile_npm_without_node
+  sed -i.bak 's/node@24/node/' "$BREWFILE"
+  ! __brewfile_npm_without_node
+}
+
 @test "__brewfile_ensure_tap adds a missing tap and leaves an existing one" {
   __brewfile_ensure_tap "owner/repo/thing"
   [ "$(grep -c '^tap' "$BREWFILE")" -eq 1 ]

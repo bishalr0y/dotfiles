@@ -89,6 +89,11 @@ cmd_package_status() {
   __require_no_args "package" "$@" || return 1
   __require_brewfile || return 1
   local missing extras in_sync=true
+  if __brewfile_npm_without_node; then
+    in_sync=false
+    __print_warning "Brewfile has npm entries but no brew \"node\"; removing whatever pulled Node in would break them"
+    __print_info "Run: ${SCRIPT_NAME} package add node"
+  fi
   missing="$(__brewfile_missing_lines)" || return 1
   extras="$(__brewfile_extras_lines)"
   if [[ -n "$missing" ]]; then
