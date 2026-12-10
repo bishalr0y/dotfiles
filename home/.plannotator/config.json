@@ -18,5 +18,8 @@
     "semanticDiff": true,
     "callFlow": false
   },
-  "agentTool": true
+  "agentTool": true,
+  "displayOptions": {
+    "showGrid": false
+  }
 }
