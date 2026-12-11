@@ -1,5 +1,5 @@
 # Theme
-theme = Catppuccin Macchiato
+theme = TokyoNight Moon
 
 # Opacity of split windows
 unfocused-split-opacity = 0.97

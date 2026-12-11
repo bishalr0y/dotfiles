@@ -9,7 +9,7 @@ bootstraps; modules live in `bishalr0y/`.
 rex/
 ├── init.lua                 # require("bishalr0y")
 ├── bishalr0y/               # keymaps, actions, modes
-├── themes/catppuccin-macchiato
+├── themes/{tokyonight-moon,catppuccin-macchiato}  # Ghostty-format themes
 ├── macos-defaults.conf      # app UI prefs → `dot rex apply`
 └── ssh_config               # from `rex terminfo setup` (gitignored)
 ```
