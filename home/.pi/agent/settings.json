@@ -13,7 +13,7 @@
     "git:github.com/dmmulroy/pi-claude-cli",
     "npm:pi-plan-limits"
   ],
-  "lastChangelogVersion": "1.9.1",
+  "lastChangelogVersion": "1.10.0",
   "extensionChangelogVersions": {
     "{\"source\":\"npm:pi-cursor-sdk\",\"scope\":\"user\"}": "0.5.54",
     "{\"source\":\"npm:pi-plan-limits\",\"scope\":\"user\"}": "0.2.1"

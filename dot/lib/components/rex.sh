@@ -12,8 +12,10 @@ REX_APPCAST_CHANNEL="preview"
 REX_TEAM_ID="AG92C3PT77"
 REX_DEFAULTS_DOMAIN="$REX_BUNDLE_ID"
 REX_APP_SETTINGS_FILE="${HOME}/.config/rex/macos-defaults.conf"
-REX_THEME_NAME="catppuccin-macchiato"
-REX_THEME_IMPORT_ACTION="import_catppuccin_macchiato"
+# Default theme: imported from ~/.config/rex/themes/<name>, then made active.
+REX_THEME_NAME="tokyonight-moon"
+REX_THEME_TITLE="Tokyo Night Moon"
+REX_THEME_IMPORT_ACTION="import_tokyonight_moon"
 REX_BUNDLED_CLI="${HOME}/Library/Application Support/com.superlogical.rex/RexServer/Versions/Current/Rex Server.app/Contents/MacOS/rex"
 __define_component rex darwin optional "Rex app, settings, theme, agent skill"
 
@@ -285,24 +287,29 @@ __rex_theme_imported() {
     | grep -q "\"name\":\"${REX_THEME_NAME}\""
 }
 
+# Import the default theme if missing, then make it the active theme.
 __import_rex_theme() {
-  if __rex_theme_imported; then
-    __print_success "Rex theme ${REX_THEME_NAME} is already imported"
-    return 0
-  fi
   local rex_bin
   if ! __rex_running_app >/dev/null; then
-    __print_warning "Rex is not running; launch it and run: ${SCRIPT_NAME} update  (or palette: Import Catppuccin Macchiato Theme)"
+    __print_warning "Rex is not running; launch it and run: ${SCRIPT_NAME} update  (or palette: Import ${REX_THEME_TITLE} Theme)"
     return 0
   fi
   if ! rex_bin="$(__rex_cli)"; then
     __print_warning "rex CLI not found; rerun '${SCRIPT_NAME} update' once Rex has installed its server"
     return 0
   fi
-  if "$rex_bin" do "$REX_THEME_IMPORT_ACTION" >/dev/null 2>&1; then
+  if __rex_theme_imported; then
+    __print_success "Rex theme ${REX_THEME_NAME} is already imported"
+  elif "$rex_bin" do "$REX_THEME_IMPORT_ACTION" >/dev/null 2>&1; then
     __print_success "Imported Rex theme ${REX_THEME_NAME}"
   else
     __print_warning "Theme import failed; enable Remote Control in macos-defaults.conf and try again"
+    return 0
+  fi
+  if "$rex_bin" do client.theme.change "name=${REX_THEME_NAME}" >/dev/null 2>&1; then
+    __print_success "Rex theme set to ${REX_THEME_NAME}"
+  else
+    __print_warning "Could not activate Rex theme ${REX_THEME_NAME}; palette: Change Theme…"
   fi
 }
 
