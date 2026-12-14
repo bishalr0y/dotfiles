@@ -50,6 +50,16 @@
       "sourceUrl": "https://github.com/mattpocock/skills.git",
       "updatedAt": "2026-12-06T03:36:59.015Z"
     },
+    "murmur": {
+      "installedAt": "2026-12-14T07:13:19.330Z",
+      "skillFolderHash": "",
+      "source": "murmur.dipxsy.app",
+      "sourceBaseUrl": "https://murmur.dipxsy.app",
+      "sourceType": "well-known",
+      "sourceUrl": "https://murmur.dipxsy.app/.well-known/agent-skills/murmur/SKILL.md",
+      "updatedAt": "2026-12-14T07:13:19.330Z",
+      "wellKnownDigest": "sha256:b66e080a477573e3cc2dc6dff6b722e65632162383fcef60af2ac68260ef40c4"
+    },
     "show-me": {
       "commit": "4d69d20f6e9b57b4fcf0d501ccfb1be961f0f329",
       "installedAt": "2026-12-01T16:07:21.419Z",

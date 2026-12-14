@@ -36,6 +36,7 @@ the mattpocock drift check below.
 | `bro` | Copied from [dmmulroy/.dotfiles](https://github.com/dmmulroy/.dotfiles/tree/main/home/.agents/skills/bro) (byte-identical as of 2026-12-01); no upstream skill repo, so update by hand |
 | `rex` | Written by `rex skill setup` (stub that defers to the Rex CLI); refreshed by `dot update` |
 | `plannotator`, `plannotator-annotate`, `plannotator-inbox`, `plannotator-last`, `plannotator-review` | Installed by Plannotator itself, not vendored here |
+| `murmur` | Well-known endpoint of [murmur.dipxsy.app](https://murmur.dipxsy.app/.well-known/agent-skills/index.json) (no GitHub repo). Tracked in `home/.agents/.skill-lock.json`, refreshed by `dot update`. Needs the `murmur` MCP server in `home/.pi/agent/mcp.json` and `MURMUR_TOKEN` (Murmur Pro) in `~/.zshrc.local` |
 
 Record a source for these before updating them.
 

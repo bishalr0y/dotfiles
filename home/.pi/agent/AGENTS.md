@@ -118,6 +118,7 @@ Agents often work in `~/.pi` and see ignored files next to tracked ones. Rules l
 - `home/.pi/agent/AGENTS.md`
 - `home/.pi/.gitignore`
 - `home/.pi/agent/settings.json`
+- `home/.pi/agent/mcp.json` — MCP servers (e.g. `murmur`). Never put secrets here: reference env vars like `${MURMUR_TOKEN}` (set in `~/.zshrc.local`)
 - `home/.pi/agent/themes/*.json` (e.g. `tokyonight-moon.json`, `catppuccin-macchiato.json`)
 - `home/.pi/agent/extensions/**` — `.ts`, `package.json`, `tsconfig.json`, `README.md`, tests
 - Skills (separate path): `home/.agents/skills/**` — not under `agent/`
@@ -130,12 +131,11 @@ Agents often work in `~/.pi` and see ignored files next to tracked ones. Rules l
 
 ### Ignored — `home/.pi/agent/` (default `agent/*`, minus explicit un-ignores)
 
-Un-ignored only: `settings.json`, `themes/`, `extensions/**` (see above). Everything else under `agent/`, including:
+Un-ignored only: `settings.json`, `mcp.json`, `themes/`, `extensions/**` (see above). Everything else under `agent/`, including:
 
 - `home/.pi/agent/npm/` — full tree (`package.json`, lockfiles, `node_modules/` from `pi install`)
 - `home/.pi/agent/sessions/` — JSONL, journals, usage files
 - `home/.pi/agent/auth.json` — API keys / credentials
-- `home/.pi/agent/mcp.json` — MCP server config (local)
 - `home/.pi/agent/models-store.json` — provider/model cache
 - Ad hoc runtime files pi writes under `agent/` not covered by un-ignores
 
