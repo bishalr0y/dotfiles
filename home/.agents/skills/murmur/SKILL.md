@@ -24,10 +24,10 @@ The MCP server is named `murmur`. If its tools are missing, tell the user to con
 | Tool          | Use it to                                                                                                                                                       |
 | ------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `library`     | Search by mood, brand color, tone, shape, effect or category. Use `similar` or `get` with a preset slug. |
-| `catalog`     | Look up `shapes`, `effects`, `tone`, `motion`, `source`, `fonts`, `ascii`, `treatments`, `pictures`, `harmonies`, `devices` or `interact`. Pass `ids` for effect parameters. |
+| `catalog`     | Look up `shapes`, `effects`, `tone`, `motion`, `source`, `fonts`, `ascii`, `treatments`, `pictures`, `harmonies`, `devices`, `interact` or `audio`. Pass `ids` for effect parameters. |
 | `explore`     | Use `random` for up to six new designs, `vary` to move on the Explore map, or `remix` for six new forms in the same palette. |
 | `color`       | `palette` (generate stops), `recolor` (look by harmony + seed), `set` (explicit stops).                                                                         |
-| `edit`        | Change anything: name, seed, ratio, palette, tone, shape, motion, source, interact, clear, effects, order.                                                      |
+| `edit`        | Change anything: name, seed, ratio, palette, tone, shape, motion, source, interact, audio, clear, effects, order.                                                   |
 | `text`        | `set` (add/edit/move), `remove`, `describe`. Returns the full `texts` array.                                                                                    |
 | `picture`     | Put an SVG, base64 image or library picture in as the `source` (drawn through the shape) or an `overlay`.                                                       |
 | `ascii`       | Draw new pictures and treatments with `random`, apply a named `recipe`, or tune glyphs, ink and movement with `settings`. |
@@ -131,6 +131,7 @@ The studio snaps dragged text to the centre lines; match that grid so your layou
 - **Effects:** groups are surface, warp, light, print, recolor and image. Stack few: one surface or print texture, plus at most one warp or light effect. Use `order` when a texture must sit on top of a warp.
 - **Motion:** `period` is seconds per seamless loop; longer feels calmer. `animate:false` for static wallpapers.
 - **Cursor:** `interact {on:true, mode}` adds pointer effects (liquid, lens, comet and more in `catalog interact`). Use only for hero sections, never behind forms.
+- **Sound:** `audio {on:true, mode}` moves the look to music (pulse, flow, warp, shimmer, beat in `catalog audio`). Set `trackSrc="/music/song.mp3"` in React or `TRACK_SRC` in HTML to loop a track. Without a path the background follows media playing on the page. Browsers may require a click to start audio.
 - **Contrast check:** after adding text, screenshot. If text is hard to read, move it, change its colour, lower `tone.contrast`, or darken/lighten the palette stop under it.
 
 ## Errors

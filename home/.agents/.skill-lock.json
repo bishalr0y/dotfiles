@@ -57,8 +57,8 @@
       "sourceBaseUrl": "https://murmur.dipxsy.app",
       "sourceType": "well-known",
       "sourceUrl": "https://murmur.dipxsy.app/.well-known/agent-skills/murmur/SKILL.md",
-      "updatedAt": "2026-12-14T07:13:19.330Z",
-      "wellKnownDigest": "sha256:b66e080a477573e3cc2dc6dff6b722e65632162383fcef60af2ac68260ef40c4"
+      "updatedAt": "2026-12-14T14:40:49.229Z",
+      "wellKnownDigest": "sha256:cdb27af181c429908e3872ca3d96bc0116997a1566d0bbd21a1639449511e694"
     },
     "show-me": {
       "commit": "4d69d20f6e9b57b4fcf0d501ccfb1be961f0f329",

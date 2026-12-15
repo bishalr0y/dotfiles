@@ -4,7 +4,8 @@
       "url": "https://murmur.dipxsy.app/mcp",
       "headers": {
         "Authorization": "Bearer ${MURMUR_TOKEN}"
-      }
+      },
+      "exposure": "deferred"
     }
   }
 }
