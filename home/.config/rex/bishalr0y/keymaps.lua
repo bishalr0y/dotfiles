@@ -1,5 +1,10 @@
 local P = "ctrl+;>"
 
+-- Change the shared font size so existing and new panes use the same size
+-- (default cmd+=/cmd+- zoom only the focused pane).
+rex.bind("cmd+=", "client.setting.terminal.typography.size", { increase = 1 })
+rex.bind("cmd+-", "client.setting.terminal.typography.size", { decrease = 1 })
+
 rex.bind(P .. "ctrl+;", "pane.send_key", { key = "ctrl+;" })
 
 rex.bind(P .. "shift+/", "client.palette.toggle")
