@@ -1,4 +1,3 @@
-tap "abue-ammar/tinycast", trusted: true
 tap "anomalyco/tap", "https://github.com/anomalyco/homebrew-tap.git", trusted: true
 tap "bishalr0y/bishalr0y", trusted: true
 tap "bishalr0y/tap", trusted: true
