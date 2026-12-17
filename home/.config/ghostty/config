@@ -1,5 +1,5 @@
 # Theme
-theme = TokyoNight Moon
+theme = TokyoNight Night
 
 # Opacity of split windows
 unfocused-split-opacity = 0.97

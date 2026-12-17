@@ -1,7 +1,6 @@
 -- One "Import <Theme>" action per file in ~/.config/rex/themes (Ghostty format).
 local themes = {
-  { id = "tokyonight-moon", title = "Tokyo Night Moon", keywords = "tokyonight tokyo night moon" },
-  { id = "catppuccin-macchiato", title = "Catppuccin Macchiato", keywords = "catppuccin macchiato" },
+  { id = "tokyonight-night", title = "Tokyo Night", keywords = "tokyonight tokyo night" },
 }
 
 for _, theme in ipairs(themes) do

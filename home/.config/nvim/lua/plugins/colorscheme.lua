@@ -1,11 +1,11 @@
--- Active scheme: tokyonight-moon. Others load on demand via :colorscheme <name>.
+-- Colorscheme: tokyonight-night.
 return {
   {
     "folke/tokyonight.nvim",
     lazy = false,
     priority = 1000,
     opts = {
-      style = "moon",
+      style = "night",
       styles = {
         comments = { italic = true },
         keywords = { italic = true },
@@ -28,33 +28,12 @@ return {
     },
     config = function(_, opts)
       require("tokyonight").setup(opts)
-      -- styles: moon, storm, night, day
-      vim.cmd.colorscheme("tokyonight-moon")
+      vim.cmd.colorscheme("tokyonight-night")
 
       -- underline only, no background
       -- vim.api.nvim_set_hl(0, "LspReferenceText", { underline = true, bg = "NONE" })
       -- vim.api.nvim_set_hl(0, "LspReferenceRead", { underline = true, bg = "NONE" })
       -- vim.api.nvim_set_hl(0, "LspReferenceWrite", { underline = true, bg = "NONE" })
     end,
-  },
-  {
-    -- :colorscheme catppuccin-macchiato
-    "catppuccin/nvim",
-    lazy = true,
-    name = "catppuccin",
-    opts = {
-      flavour = "macchiato",
-      styles = {
-        comments = { "italic" },
-      },
-      lsp_styles = {
-        underlines = {
-          errors = { "undercurl" },
-          hints = { "undercurl" },
-          warnings = { "undercurl" },
-          information = { "undercurl" },
-        },
-      },
-    },
   },
 }

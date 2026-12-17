@@ -13,8 +13,7 @@ home/.pi/
     ├── AGENTS.md                  # this file (tracked via .gitignore un-ignore)
     ├── settings.json              # theme, npm packages (tracked)
     ├── themes/
-    │   ├── catppuccin-macchiato.json
-    │   └── tokyonight-moon.json   # active (folke/tokyonight.nvim moon port)
+    │   └── tokyonight-night.json  # active (folke/tokyonight.nvim night port)
     ├── npm/                       # pi install target (~/.pi/agent/npm); entire dir gitignored
     └── extensions/
         ├── continue-after-compaction.ts
@@ -64,7 +63,7 @@ Skills live in `home/.agents/skills/` (stow to `~/.agents/skills/`). Do not copy
 ```jsonc
 // agent/settings.json
 {
-  "theme": "tokyonight-moon",
+  "theme": "tokyonight-night",
   "editorPaddingX": 1,
   "packages": [
     "git:github.com/dmmulroy/pi-web-tools",
@@ -119,7 +118,7 @@ Agents often work in `~/.pi` and see ignored files next to tracked ones. Rules l
 - `home/.pi/.gitignore`
 - `home/.pi/agent/settings.json`
 - `home/.pi/agent/mcp.json` — MCP servers (e.g. `murmur`). Never put secrets here: reference env vars like `${MURMUR_TOKEN}` (set in `~/.zshrc.local`)
-- `home/.pi/agent/themes/*.json` (e.g. `tokyonight-moon.json`, `catppuccin-macchiato.json`)
+- `home/.pi/agent/themes/*.json` (e.g. `tokyonight-night.json`)
 - `home/.pi/agent/extensions/**` — `.ts`, `package.json`, `tsconfig.json`, `README.md`, tests
 - Skills (separate path): `home/.agents/skills/**` — not under `agent/`
 

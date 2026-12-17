@@ -20,7 +20,7 @@ require("lazy").setup({
   spec = {
     { import = "plugins" },
   },
-  install = { colorscheme = { "tokyonight-moon", "catppuccin" } },
+  install = { colorscheme = { "tokyonight-night" } },
   change_detection = {
     enabled = true,
     notify = true,

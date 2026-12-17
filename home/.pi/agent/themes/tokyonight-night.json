@@ -1,31 +1,31 @@
 {
   "$schema": "https://raw.githubusercontent.com/earendil-works/pi/main/packages/coding-agent/src/modes/interactive/theme/theme-schema.json",
-  "name": "tokyonight-moon",
+  "name": "tokyonight-night",
   "vars": {
-    "bg": "#222436",
-    "bgDark": "#1e2030",
-    "bgDark1": "#191b29",
-    "bgHighlight": "#2f334d",
-    "bgVisual": "#2d3f76",
-    "fg": "#c8d3f5",
-    "fgDark": "#828bb8",
+    "bg": "#1a1b26",
+    "bgDark": "#16161e",
+    "bgDark1": "#0c0e14",
+    "bgHighlight": "#292e42",
+    "bgVisual": "#283457",
+    "fg": "#c0caf5",
+    "fgDark": "#a9b1d6",
     "fgGutter": "#3b4261",
-    "comment": "#636da6",
+    "comment": "#565f89",
     "dark3": "#545c7e",
     "dark5": "#737aa2",
-    "terminalBlack": "#444a73",
-    "blue": "#82aaff",
-    "blue1": "#65bcff",
+    "terminalBlack": "#414868",
+    "blue": "#7aa2f7",
+    "blue1": "#2ac3de",
     "blue5": "#89ddff",
-    "cyan": "#86e1fc",
-    "teal": "#4fd6be",
-    "green": "#c3e88d",
-    "magenta": "#c099ff",
-    "purple": "#fca7ea",
-    "orange": "#ff966c",
-    "yellow": "#ffc777",
-    "red": "#ff757f",
-    "toolErrorBg": "#433041"
+    "cyan": "#7dcfff",
+    "teal": "#1abc9c",
+    "green": "#9ece6a",
+    "magenta": "#bb9af7",
+    "purple": "#9d7cd8",
+    "orange": "#ff9e64",
+    "yellow": "#e0af68",
+    "red": "#f7768e",
+    "toolErrorBg": "#3b2936"
   },
   "colors": {
     "accent": "blue",
@@ -81,8 +81,8 @@
     "bashMode": "orange"
   },
   "export": {
-    "pageBg": "#191b29",
-    "cardBg": "#222436",
-    "infoBg": "#1e2030"
+    "pageBg": "#0c0e14",
+    "cardBg": "#1a1b26",
+    "infoBg": "#16161e"
   }
 }
