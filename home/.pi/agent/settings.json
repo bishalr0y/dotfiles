@@ -16,7 +16,7 @@
   ],
   "lastChangelogVersion": "1.10.0",
   "extensionChangelogVersions": {
-    "{\"source\":\"npm:pi-cursor-sdk\",\"scope\":\"user\"}": "0.5.62",
+    "{\"source\":\"npm:pi-cursor-sdk\",\"scope\":\"user\"}": "0.5.67",
     "{\"source\":\"npm:pi-plan-limits\",\"scope\":\"user\"}": "0.5.0"
   },
   "radiusIntroShown": true
