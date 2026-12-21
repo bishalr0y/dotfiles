@@ -54,7 +54,9 @@ __pi_sync() {
     return 1
   fi
   __print_info "Updating pi and configured packages..."
-  if (cd "$DOTFILES_DIR" && pi update --all); then
+  # A deleted/private git package makes git prompt for credentials and hang.
+  # Fail fast instead.
+  if (cd "$DOTFILES_DIR" && GIT_TERMINAL_PROMPT=0 pi update --all); then
     __print_success "pi updated"
   else
     __print_error "pi update failed"
