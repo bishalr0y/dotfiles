@@ -127,9 +127,9 @@ Vite+ runtime files under `~/.config/vite-plus/` are gitignored (installer-owned
 
 Shared skills: `home/.agents/skills/` (pi reads them). The `rex` skill is written there by `rex skill setup --agent pi` (run by `dot init` and `dot update`); it is a stub that defers to the installed Rex CLI, so it needs no manual syncing.
 
-First run: `claude auth login` (check with `claude auth status`). `dot doctor` checks the cask, `claude` on PATH, minimum version for pi-claude-cli, and subscription login; `dot update` reinstalls the cask when Homebrew reports it installed but the binary is missing.
+First run: `claude auth login` (check with `claude auth status`). `dot doctor` checks the cask, `claude` on PATH, minimum Claude Code version, and subscription login; `dot update` reinstalls the cask when Homebrew reports it installed but the binary is missing.
 
-**In pi:** [pi-claude-cli](https://github.com/dmmulroy/pi-claude-cli) is listed in `home/.pi/agent/settings.json`, so pi installs it on first start (or run `pi install git:github.com/dmmulroy/pi-claude-cli`). It uses the Claude login above. In pi, pick a model under `pi-claude-cli` with `/model`, and check it with `/pi-claude-cli-status`. Don't accept its `claude update` prompt — Homebrew owns updates (`dot update`); `autoUpdatesChannel: stable` keeps its version check matched to the stable cask.
+**In pi:** [pi-claude-code](https://github.com/earendil-works/pi-claude-code) (from pi's own org) is listed in `home/.pi/agent/settings.json`, so pi installs it on first start (or run `pi install git:github.com/earendil-works/pi-claude-code`). It routes requests through `claude -p` with the Claude login above. `settings.json` defaults to provider `claude-code`, model `claude-opus-5-5`; pick others with `/model`, and check the login with `/claude-code-status`. Homebrew owns Claude Code updates (`dot update`), not `claude update`.
 
 **Pi web search:** [pi-web-tools](https://github.com/dmmulroy/pi-web-tools) is in `settings.json`. Put `export EXA_API_KEY="…"` in untracked `~/.zshrc.local` (create it yourself; `dot init` warns if it's missing). `home/.zshrc` sources it and builds `PI_WEB_TOOLS_EXA_ENDPOINT` from the key. Start pi from a new shell after setting it (`/reload` doesn't pick up env vars).
 

@@ -1,7 +1,8 @@
 # shellcheck shell=bash
-# Claude Code CLI (Homebrew cask claude-code@latest) for pi-claude-cli.
-# Matches pi-claude-cli MIN_SUPPORTED_CLI_VERSION (2.1.265).
-__define_component claude_code darwin required "Claude Code CLI (pi-claude-cli)"
+# Claude Code CLI (Homebrew cask claude-code@latest) for pi-claude-code.
+# pi-claude-code declares no minimum; 2.1.265 is the floor kept from the old
+# pi-claude-cli extension.
+__define_component claude_code darwin required "Claude Code CLI (pi-claude-code)"
 
 readonly DOT_CLAUDE_CODE_CASK="claude-code@latest"
 readonly DOT_CLAUDE_CODE_MIN_VERSION="2.1.265"
@@ -86,7 +87,7 @@ __claude_code_ensure() {
     return 1
   fi
   if ! __version_at_least "$version" "$DOT_CLAUDE_CODE_MIN_VERSION"; then
-    __print_error "Claude Code ${version} is older than ${DOT_CLAUDE_CODE_MIN_VERSION} (pi-claude-cli)"
+    __print_error "Claude Code ${version} is older than ${DOT_CLAUDE_CODE_MIN_VERSION} (pi-claude-code)"
     __print_info "Run: ${SCRIPT_NAME} update  (Homebrew owns upgrades; do not use claude update)"
     return 1
   fi
