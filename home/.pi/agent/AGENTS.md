@@ -13,7 +13,7 @@ home/.pi/
     ├── AGENTS.md                  # this file (tracked via .gitignore un-ignore)
     ├── settings.json              # theme, npm packages (tracked)
     ├── themes/
-    │   └── tokyonight-night.json  # active (folke/tokyonight.nvim night port)
+    │   └── catppuccin-macchiato.json  # active (Catppuccin Macchiato palette)
     ├── npm/                       # pi install target (~/.pi/agent/npm); entire dir gitignored
     └── extensions/
         ├── continue-after-compaction.ts
@@ -63,11 +63,10 @@ Skills live in `home/.agents/skills/` (stow to `~/.agents/skills/`). Do not copy
 ```jsonc
 // agent/settings.json
 {
-  "theme": "tokyonight-night",
+  "theme": "catppuccin-macchiato",
   "editorPaddingX": 1,
   "packages": [
     "git:github.com/dmmulroy/pi-web-tools",
-    "npm:@plannotator/pi-extension",
     "npm:pi-cursor-sdk",
     "npm:pi-plan-limits",
     "npm:pi-leftovers",
@@ -78,7 +77,6 @@ Skills live in `home/.agents/skills/` (stow to `~/.agents/skills/`). Do not copy
 
 - **pi-claude-code** — Claude Pro/Max subscription via the Claude Code CLI (`claude -p`); provider `claude-code` (default in `settings.json`), `/claude-code-status`. Replaced `dmmulroy/pi-claude-cli`, whose repo is gone.
 - **pi-cursor-sdk** — Cursor-backed runs; auth and runtime state stay local (not in git).
-- **@plannotator/pi-extension** — plan/review; related skills under `home/.agents/skills/plannotator*`.
 - **pi-plan-limits** — own package ([repo](https://github.com/bishalr0y/pi-plan-limits)); footer + `/plan-limits` for Claude/Cursor/Codex plan usage and reset times. Change it in its repo and publish to npm, then `pi update`; don't edit the installed copy under `agent/npm/`.
 - **pi-web-tools** — `websearch` / `webfetch` via Exa (or Parallel) MCP; works with any Pi model including cursor-sdk. Set `EXA_API_KEY` in `~/.zshrc.local`; `home/.zshrc` derives `PI_WEB_TOOLS_EXA_ENDPOINT` from it (see repo `README.md`).
 
@@ -97,7 +95,7 @@ Local extensions load from `agent/extensions/` without listing them in `settings
 - Standalone files: `export default function (pi: ExtensionAPI)`.
 - Packaged extensions: `"pi": { "extensions": ["./index.ts"] }` or `"./src/index.ts"`.
 - Dependencies: `@earendil-works/pi-coding-agent`, `@earendil-works/pi-tui`; add `@earendil-works/pi-ai` when handling message content.
-- **Published** pi packages (`@plannotator/pi-extension`, etc.): deps only in `agent/settings.json` + `pi install` — not in local extension `package.json`. Git pi packages (`pi-web-tools`, `pi-claude-code`) same: list in `settings.json`, then `pi install git:…`.
+- **Published** pi packages (`pi-cursor-sdk`, etc.): deps only in `agent/settings.json` + `pi install` — not in local extension `package.json`. Git pi packages (`pi-web-tools`, `pi-claude-code`) same: list in `settings.json`, then `pi install git:…`.
 - **Local** extension devDeps: that extension’s own `package.json` only — never `agent/npm/package.json` (gitignored install dir).
 - Typecheck/tests per package: `npm run check` or `npm run typecheck` / `npm run test` inside the extension directory.
 
@@ -120,7 +118,7 @@ Agents often work in `~/.pi` and see ignored files next to tracked ones. Rules l
 - `home/.pi/.gitignore`
 - `home/.pi/agent/settings.json`
 - `home/.pi/agent/mcp.json` — MCP servers (e.g. `murmur`). Never put secrets here: reference env vars like `${MURMUR_TOKEN}` (set in `~/.zshrc.local`)
-- `home/.pi/agent/themes/*.json` (e.g. `tokyonight-night.json`)
+- `home/.pi/agent/themes/*.json` (e.g. `catppuccin-macchiato.json`)
 - `home/.pi/agent/extensions/**` — `.ts`, `package.json`, `tsconfig.json`, `README.md`, tests
 - Skills (separate path): `home/.agents/skills/**` — not under `agent/`
 

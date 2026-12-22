@@ -9,7 +9,7 @@ bootstraps; modules live in `bishalr0y/`.
 rex/
 ├── init.lua                 # require("bishalr0y")
 ├── bishalr0y/               # keymaps, actions, modes
-├── themes/tokyonight-night  # Ghostty-format theme
+├── themes/catppuccin-macchiato  # Ghostty-format theme
 │                            # default: REX_THEME_NAME in dot/lib/components/rex.sh
 ├── macos-defaults.conf      # app UI prefs → `dot rex apply`
 └── ssh_config               # from `rex terminfo setup` (gitignored)

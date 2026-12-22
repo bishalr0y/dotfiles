@@ -1,6 +1,6 @@
 {
   "$schema": "https://pi.dev/schemas/settings.schema.json",
-  "theme": "tokyonight-night",
+  "theme": "catppuccin-macchiato",
   "defaultProvider": "claude-code",
   "defaultModel": "claude-opus-5-5",
   "defaultTools": [
@@ -8,15 +8,14 @@
   ],
   "packages": [
     "git:github.com/dmmulroy/pi-web-tools",
-    "npm:@plannotator/pi-extension",
     "npm:pi-cursor-sdk",
     "npm:pi-plan-limits",
     "npm:pi-leftovers",
     "git:github.com/earendil-works/pi-claude-code"
   ],
-  "lastChangelogVersion": "1.10.0",
+  "lastChangelogVersion": "1.11.0",
   "extensionChangelogVersions": {
-    "{\"source\":\"npm:pi-cursor-sdk\",\"scope\":\"user\"}": "0.5.70",
+    "{\"source\":\"npm:pi-cursor-sdk\",\"scope\":\"user\"}": "0.5.71",
     "{\"source\":\"npm:pi-plan-limits\",\"scope\":\"user\"}": "0.5.0"
   },
   "radiusIntroShown": true

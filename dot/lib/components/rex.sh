@@ -13,9 +13,9 @@ REX_TEAM_ID="AG92C3PT77"
 REX_DEFAULTS_DOMAIN="$REX_BUNDLE_ID"
 REX_APP_SETTINGS_FILE="${HOME}/.config/rex/macos-defaults.conf"
 # Default theme: imported from ~/.config/rex/themes/<name>, then made active.
-REX_THEME_NAME="tokyonight-night"
-REX_THEME_TITLE="Tokyo Night"
-REX_THEME_IMPORT_ACTION="import_tokyonight_night"
+REX_THEME_NAME="catppuccin-macchiato"
+REX_THEME_TITLE="Catppuccin Macchiato"
+REX_THEME_IMPORT_ACTION="import_catppuccin_macchiato"
 REX_BUNDLED_CLI="${HOME}/Library/Application Support/com.superlogical.rex/RexServer/Versions/Current/Rex Server.app/Contents/MacOS/rex"
 __define_component rex darwin optional "Rex app, settings, theme, agent skill"
 

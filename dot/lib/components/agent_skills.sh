@@ -12,7 +12,7 @@ __define_component agent_skills all optional "remote agent skills"
 # ~/.agents links into this repo, and the CLI writes its own files and agent
 # dirs under $HOME. So it runs against a scratch HOME holding a copy of the
 # lock file and the tracked skills; only those are copied back.
-# Skills not in the lock file (bro, plannotator*) are left alone.
+# Skills not in the lock file (e.g. bro) are left alone.
 __remote_skills_names() {
   [[ -f "$SKILLS_LOCK_FILE" ]] || return 0
   jq -r '.skills | keys[]' "$SKILLS_LOCK_FILE"
