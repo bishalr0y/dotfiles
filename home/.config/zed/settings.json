@@ -20,15 +20,12 @@
     "trust_all_worktrees": true
   },
   "vim_mode": true,
-  "auto_install_extensions": {
-    "catppuccin": true
-  },
   "icon_theme": "Zed (Default)",
   "ui_font_size": 16,
   "buffer_font_size": 14.0,
-  "theme": "Catppuccin Macchiato",
+  "theme": "Ayu Dark",
   "theme_overrides": {
-    "Catppuccin Macchiato": {
+    "Ayu Dark": {
       "syntax": {
         "comment": {
           "font_style": "italic"

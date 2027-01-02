@@ -1,14 +1,16 @@
 return {
   {
+    "folke/tokyonight.nvim",
+    opts = { style = "night" },
+  },
+  {
     "catppuccin/nvim",
-    name = "catppuccin",
-    priority = 1000,
-    opts = { flavour = "macchiato" },
+    enabled = false,
   },
   {
     "LazyVim/LazyVim",
     opts = {
-      colorscheme = "catppuccin-macchiato",
+      colorscheme = "tokyonight-night",
     },
   },
 }

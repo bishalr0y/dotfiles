@@ -1,6 +1,6 @@
 {
   "$schema": "https://pi.dev/schemas/settings.schema.json",
-  "theme": "catppuccin-macchiato",
+  "theme": "tokyonight-night",
   "defaultProvider": "claude-code",
   "defaultModel": "claude-opus-5-5",
   "defaultTools": [
@@ -15,7 +15,7 @@
   ],
   "lastChangelogVersion": "1.12.0",
   "extensionChangelogVersions": {
-    "{\"source\":\"npm:pi-cursor-sdk\",\"scope\":\"user\"}": "0.5.72",
+    "{\"source\":\"npm:pi-cursor-sdk\",\"scope\":\"user\"}": "0.5.74",
     "{\"source\":\"npm:pi-plan-limits\",\"scope\":\"user\"}": "0.5.0"
   },
   "radiusIntroShown": true
